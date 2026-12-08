@@ -1,0 +1,5 @@
+{# Mène droit à Strava. Dans l'app installée, Strava s'ouvre à part : on attend son retour ici (composant strava). #}
+<div class="strava" x-data="strava">
+  <a class="btn btn-strava" href="{{ lien_strava }}" x-bind:target="cible" x-on:click="ouvrir">{{ texte }}</a>
+  <p class="strava-attente" x-show="attend" role="status">J'attends le feu vert de Strava. Reviens ici une fois connecté.</p>
+</div>

@@ -127,6 +127,9 @@
   body.attend .scene { display: none; }
   body.attend .bulle-attente { display: flex; }
 
+  .strava { display: grid; gap: var(--space-3); }
+  .strava-attente { font-weight: 700; color: var(--color-gris); }
+
   /* ——— installer l'app ——— */
   .installer-etape {
     font-size: var(--step-1); font-weight: 700; line-height: 1.5;

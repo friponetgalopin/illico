@@ -51,9 +51,9 @@ window.addEventListener("beforeinstallprompt", (event) => {
   installation = event;
   window.dispatchEvent(new Event("installable"));
 });
+const dansLApp = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 const appInstallee = () =>
-  matchMedia("(display-mode: standalone)").matches ||
-  navigator.standalone ||
+  dansLApp() ||
   localStorage.getItem("installer") === "non" ||
   sessionStorage.getItem("installer") === "plus-tard";
 
@@ -111,6 +111,26 @@ document.addEventListener("alpine:init", () => {
     plusDemander() {
       localStorage.setItem("installer", "non");
       this.suivante();
+    },
+  }));
+
+  // Bouton Strava. Dans l'app installée, le retour de Strava s'ouvre dans le navigateur, qui a d'autres cookies :
+  // on ouvre Strava à part et on demande au serveur, toutes les 2 s et au retour dans l'app, si c'est fait.
+  Alpine.data("strava", () => ({
+    attend: false,
+    get cible() {
+      return dansLApp() ? "_blank" : null;
+    },
+    ouvrir() {
+      if (!dansLApp() || this.attend) return;
+      this.attend = true;
+      setInterval(() => this.verifier(), 2000);
+      document.addEventListener("visibilitychange", () => this.verifier());
+    },
+    async verifier() {
+      if (document.hidden) return;
+      const r = await fetch("/strava/attente").catch(() => null);
+      if (r && r.status === 200) location.assign("/");
     },
   }));
 

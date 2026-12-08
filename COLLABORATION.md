@@ -17,6 +17,20 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-08 — Connexion Strava depuis l'app installée sur iPhone (Claude)
+
+- Constat : dans l'app installée (iOS), le retour de Strava s'ouvre dans Safari, jamais dans l'app. Safari et
+  l'app n'ont pas les mêmes cookies : ni le code d'accès ni le `state` n'y étaient, la connexion échouait.
+- Fait : table `liaison(jeton, athlete_id, created_at)`. Chaque écran qui montre le bouton Strava (accueil, refus,
+  erreur) crée un jeton, le pose en cookie `strava_state` et met le lien Strava direct dans le bouton (la route
+  `/strava/connexion` disparaît). `/strava/retour` est ouvert sans code d'accès, protégé par le jeton (valable
+  1 h, une seule fois). Retour avec le cookie (même navigateur) : connecté tout de suite, comme avant. Retour
+  sans (Safari) : l'athlète est rangé dans la liaison et Safari affiche « C'est branché. Retourne dans
+  One Tap Coach ». Dans l'app, le bouton ouvre Strava à part et interroge `/strava/attente` toutes les 2 s et au
+  retour au premier plan ; dès que la liaison est remplie, le cookie athlète est posé et l'app recharge `/`.
+- Décision : passage par le serveur plutôt qu'un retour direct dans l'app, impossible sur iOS (aucune adresse
+  ne rouvre une app web installée).
+
 ## 2026-12-08 — Troisième série : jauge animée, conseil, installation de l'app (Claude)
 
 - Fait, côté utilisateur :

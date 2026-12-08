@@ -44,7 +44,7 @@ ssh root@onetapcoach.ebgn.fr "printf 'ONETAPCOACH_STRAVA_CLIENT_ID=%s\nONETAPCOA
 
 ```
 Bouton « Se connecter avec Strava »
-  → GET /strava/connexion  (redirige vers Strava)
+  → le bouton mène droit à Strava (state = jeton de la table liaison, aussi posé en cookie strava_state)
   → https://www.strava.com/oauth/mobile/authorize   (ouvre l'app Strava sur téléphone, sinon le site)
         ?client_id=…&redirect_uri=https://onetapcoach.ebgn.fr/strava/retour
         &response_type=code&approval_prompt=auto&scope=read,activity:read_all&state=<jeton anti-CSRF>

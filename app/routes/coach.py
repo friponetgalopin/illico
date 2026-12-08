@@ -18,6 +18,7 @@ log = logging.getLogger(__name__)
 MINUTES_MIN, MINUTES_MAX = 10, 300
 OBJECTIFS_MAX = 1000
 ENERGIES = {str(n) for n in contexte.ENERGIES}
+STATE = "strava_state"  # cookie : le jeton de liaison de ce navigateur
 
 
 def scene(request: Request, nom: str, conn: sqlite3.Connection, **ctx):
@@ -25,9 +26,17 @@ def scene(request: Request, nom: str, conn: sqlite3.Connection, **ctx):
     athlete = auth.athlete_courant(request, conn)
     ctx |= {"sequence": nom, "athlete": athlete, "energies": contexte.ENERGIES}
     ctx |= {"plateforme": plateforme(request.headers.get("user-agent", "")), "pleine_page": not is_htmx(request)}
+    jeton = None
+    if athlete is None and (nom in ("accueil", "strava_refus") or ctx.get("action") == "strava"):
+        jeton = strava.creer_liaison(conn)  # le bouton mène droit à Strava, avec ce jeton
+        ctx["lien_strava"] = strava.url_autorisation(jeton)
     if is_htmx(request):
-        return render(request, f"partials/_{nom}.html", **ctx)
-    return render(request, "index.html", **ctx)
+        response = render(request, f"partials/_{nom}.html", **ctx)
+    else:
+        response = render(request, "index.html", **ctx)
+    if jeton:
+        response.set_cookie(STATE, jeton, max_age=3600, httponly=True, samesite="lax", secure=config.SECURE)
+    return response
 
 
 def plateforme(ua: str) -> str | None:

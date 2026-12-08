@@ -3,11 +3,11 @@
   {% if case %}
   {{ bulle("Sans tes activités, je n'ai rien à lire.", suivant=True) }}
   {% call bulle("Sur Strava, laisse cochée la case qui donne accès à tes activités.") %}
-  <a class="btn btn-strava" href="/strava/connexion">Reconnecter Strava</a>
+  {% with texte="Reconnecter Strava" %}{% include "partials/_bouton_strava.html" %}{% endwith %}
   {% endcall %}
   {% else %}
   {% call bulle("La connexion à Strava n'est pas allée au bout. On recommence ?") %}
-  <a class="btn btn-strava" href="/strava/connexion">Se connecter avec Strava</a>
+  {% with texte="Se connecter avec Strava" %}{% include "partials/_bouton_strava.html" %}{% endwith %}
   {% endcall %}
   {% endif %}
 </div>

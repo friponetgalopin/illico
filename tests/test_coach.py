@@ -1,6 +1,8 @@
 """Le dialogue : connexion Strava (faux), objectifs, demande, choix, déconnexion. Le modèle est remplacé."""
 
+import html
 import json
+import re
 
 import pytest
 
@@ -38,9 +40,14 @@ def modele(monkeypatch):
     return appels
 
 
+def lien_strava(client) -> str:
+    """Le lien du bouton « Se connecter avec Strava » (faux Strava : il revient tout de suite sur /strava/retour)."""
+    return html.unescape(re.search(r'href="(/strava/retour[^"]+)"', client.get("/").text).group(1))
+
+
 @pytest.fixture
 def connecte(client):
-    r = client.get("/strava/connexion")
+    r = client.get(lien_strava(client))
     assert r.status_code == 200
     return client
 
@@ -76,9 +83,21 @@ def test_retour_strava_sans_state_refuse(client):
 
 
 def test_retour_strava_sans_droit_activites(client):
-    client.cookies.set("strava_state", "abc")
-    r = client.get("/strava/retour?code=x&scope=read&state=abc")
+    r = client.get(lien_strava(client).replace("activity%3Aread_all", ""))
     assert "Sans tes activités" in r.text
+
+
+def test_retour_strava_dans_un_autre_navigateur(client, anon):
+    """L'app installée sur iPhone : le retour s'ouvre dans Safari (autres cookies, pas de code d'accès)."""
+    lien = lien_strava(client)
+    assert client.get("/strava/attente").status_code == 204  # pas encore
+    r = anon.get(lien)
+    assert "Retourne dans" in r.text and "athlete" not in anon.cookies
+    assert "pas allée au bout" in anon.get(lien).text  # jeton déjà servi
+    r = client.get("/strava/attente")
+    assert r.status_code == 200 and "athlete" in client.cookies
+    assert "tu cours pour quoi" in client.get("/").text
+    assert client.get("/strava/attente").status_code == 204  # le jeton ne sert qu'une fois
 
 
 def test_premiere_connexion_demande_les_objectifs(connecte, conn):

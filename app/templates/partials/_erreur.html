@@ -8,7 +8,7 @@
     <button class="btn" type="submit">Réessayer</button>
   </form>
   {% else %}
-  <a class="btn btn-strava" href="/strava/connexion">Réessayer la connexion</a>
+  {% with texte="Réessayer la connexion" %}{% include "partials/_bouton_strava.html" %}{% endwith %}
   {% endif %}
   {% endcall %}
 </div>

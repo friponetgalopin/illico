@@ -4,6 +4,6 @@
   {{ bulle("Tu me dis combien de temps tu as et dans quel état tu es. Je lis tes sorties Strava et je te sors trois séances.", suivant=True) }}
   {% include "partials/_installer.html" %}
   {% call bulle("Branche ton compte, on commence.") %}
-  <a class="btn btn-strava" href="/strava/connexion">Se connecter avec Strava</a>
+  {% with texte="Se connecter avec Strava" %}{% include "partials/_bouton_strava.html" %}{% endwith %}
   {% endcall %}
 </div>

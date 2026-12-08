@@ -101,6 +101,14 @@ CREATE TABLE IF NOT EXISTS demande (
 );
 CREATE INDEX IF NOT EXISTS demande_athlete ON demande(athlete_id, created_at);
 
+-- Connexion Strava : jeton de « state » OAuth. L'app installée sur iPhone ne reçoit pas le retour de Strava
+-- (il s'ouvre dans Safari, qui a ses propres cookies) : Safari y range l'athlète, l'app vient le chercher.
+CREATE TABLE IF NOT EXISTS liaison (
+    jeton       TEXT PRIMARY KEY,
+    athlete_id  INTEGER REFERENCES athlete(id) ON DELETE CASCADE,
+    created_at  TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
 CREATE TABLE IF NOT EXISTS seance_proposee (
     id          INTEGER PRIMARY KEY AUTOINCREMENT,
     demande_id  INTEGER NOT NULL REFERENCES demande(id) ON DELETE CASCADE,

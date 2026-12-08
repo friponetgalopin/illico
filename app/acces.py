@@ -13,7 +13,8 @@ MAX_ESSAIS = 5
 BLOCAGE = timedelta(minutes=15)
 COOKIE = "acces"
 # Chemins ouverts sans code : rien de personnel n'y passe.
-OUVERTS = ("/code", "/healthz", "/healthz/lb", "/robots.txt", "/manifest.webmanifest", "/sw.js")
+# /strava/retour : peut arriver dans Safari, sans le cookie du code ; protégé par le jeton de liaison.
+OUVERTS = ("/code", "/healthz", "/healthz/lb", "/robots.txt", "/manifest.webmanifest", "/sw.js", "/strava/retour")
 
 
 def nouveau_code() -> str:

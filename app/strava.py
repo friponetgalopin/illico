@@ -1,6 +1,7 @@
 """Client Strava (OAuth et lectures). Sans ONETAPCOACH_STRAVA_CLIENT_ID, tout passe par app/strava_faux.py."""
 
 import logging
+import secrets
 import sqlite3
 import time
 from urllib.parse import urlencode
@@ -22,6 +23,14 @@ class StravaErreur(Exception):
 
 def faux() -> bool:
     return not config.STRAVA_CLIENT_ID
+
+
+def creer_liaison(conn: sqlite3.Connection) -> str:
+    """Un jeton de connexion (le « state » OAuth), valable 1 h. Les vieux sont effacés au passage."""
+    conn.execute("DELETE FROM liaison WHERE created_at < datetime('now', '-1 day')")
+    jeton = secrets.token_urlsafe(24)
+    conn.execute("INSERT INTO liaison(jeton) VALUES (?)", (jeton,))
+    return jeton
 
 
 def url_autorisation(state: str) -> str:
