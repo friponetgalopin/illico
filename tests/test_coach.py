@@ -60,7 +60,7 @@ def pret(connecte, conn):
 
 def test_accueil_sans_strava(client):
     r = client.get("/")
-    assert "Se connecter avec Strava" in r.text and "Menu" not in r.text
+    assert "Se connecter avec Strava" in r.text and "Mentions légales" in r.text and "Déconnecter Strava" not in r.text
 
 
 IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile Safari"

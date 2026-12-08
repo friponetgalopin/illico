@@ -17,6 +17,12 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-08 — Menu toujours présent, ouverture animée (Claude)
+
+- Fait : avant la connexion Strava, le menu existe aussi (une seule entrée « Mentions légales », chargée dans la
+  scène comme les autres). Ouverture du menu : fondu + léger zoom depuis le bouton (`@starting-style`, 0,22 s).
+  « Changer de séance » après « C'est parti » passe en lien discret (`.btn-discret`).
+
 ## 2026-12-08 — « C'est parti », défilement bulle + Coach, fondu sous l'en-tête (Claude)
 
 - Fait : bouton « C'est parti » sous une séance → `POST /seances/{id}/partir` → colonne `seance_proposee.partie_at`

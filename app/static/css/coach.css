@@ -71,12 +71,17 @@
     & .icone { width: 1.75rem; height: 1.75rem; }
     &:hover { color: var(--color-encre); }
   }
-  .menu-lien { font-size: var(--step--1); font-weight: 700; text-decoration: none; }
   .menu {
     inset: auto; top: calc(var(--space-6) + env(safe-area-inset-top));
     right: max(var(--space-4), (100vw - var(--cadre)) / 2 + var(--space-4));
     min-width: 14rem; padding: var(--space-2); border: 2px solid var(--color-ligne); border-radius: var(--radius);
     background: var(--color-fond); box-shadow: 0 var(--tranche) 0 var(--color-ligne);
+    /* S'ouvre depuis le bouton, en haut à droite. */
+    transform-origin: top right; opacity: 0; transform: scale(0.9) translateY(-0.5rem);
+    transition: opacity 0.18s var(--ease), transform 0.22s var(--rebond),
+      display 0.22s allow-discrete, overlay 0.22s allow-discrete;
+    &:popover-open { opacity: 1; transform: none; }
+    @starting-style { &:popover-open { opacity: 0; transform: scale(0.9) translateY(-0.5rem); } }
     & button {
       display: block; width: 100%; min-height: var(--tap); padding: var(--space-2) var(--space-3);
       border: 0; border-radius: calc(var(--radius) - 0.25rem); background: none; text-align: left;

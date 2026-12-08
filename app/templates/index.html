@@ -5,17 +5,17 @@
 <div class="ecran">
   <p class="marque">{{ config.TITLE }}</p>
   <p class="paysage" role="alert">Remets ton téléphone droit, Coach parle en vertical.</p>
-  {% if athlete %}
   <button class="menu-bouton" type="button" popovertarget="menu" aria-label="Menu">{{ icone("menu") }}</button>
   <nav id="menu" class="menu" popover>
+    {% if athlete %}
     <button type="button" hx-get="/partials/question" hx-target="#scene" popovertarget="menu" popovertargetaction="hide">Recommencer</button>
     <button type="button" hx-get="/partials/objectifs" hx-target="#scene" popovertarget="menu" popovertargetaction="hide">Modifier mes objectifs</button>
     <button type="button" hx-get="/partials/mentions" hx-target="#scene" popovertarget="menu" popovertargetaction="hide">Mentions légales</button>
     <button type="button" class="menu-danger" hx-get="/partials/deconnexion" hx-target="#scene" popovertarget="menu" popovertargetaction="hide">Déconnecter Strava</button>
+    {% else %}
+    <button type="button" hx-get="/partials/mentions" hx-target="#scene" popovertarget="menu" popovertargetaction="hide">Mentions légales</button>
+    {% endif %}
   </nav>
-  {% else %}
-  <a class="menu-bouton menu-lien" href="/mentions">Mentions légales</a>
-  {% endif %}
 
   <div class="defile">
     <main id="scene" class="scene">{% include "partials/_" ~ sequence ~ ".html" %}</main>
