@@ -106,7 +106,7 @@
   .btn-secondaire {
     --fond: var(--color-fond); --ombre: var(--color-ligne); --texte: var(--color-encre);
     outline: 2px solid var(--color-ligne); outline-offset: -2px;
-    &:focus-visible { outline-color: var(--color-piste); }
+    @media (pointer: fine) { &:focus-visible { outline-color: var(--color-piste); } }
   }
   .btn-danger { --fond: var(--color-tartan); --ombre: var(--color-tartan-fonce); }
   .btn-strava { --fond: var(--color-strava); --ombre: var(--color-strava-fonce); }

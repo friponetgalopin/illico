@@ -35,8 +35,9 @@ def test_choix_coach_ajoute(tmp_path, monkeypatch):
     db.init()
 
     conn = db.connect()
-    assert dict(conn.execute("SELECT titre, choix_coach FROM seance_proposee").fetchone()) == {
+    assert dict(conn.execute("SELECT titre, choix_coach, conseil FROM seance_proposee").fetchone()) == {
         "titre": "Footing",
         "choix_coach": 0,
+        "conseil": None,
     }
     conn.close()

@@ -3,6 +3,8 @@
 {% block vendor %}<script src="{{ static('vendor/rive/rive.js') }}" defer></script>{% endblock %}
 {% block body %}
 <div class="ecran">
+  <p class="marque">{{ config.TITLE }}</p>
+  <p class="paysage" role="alert">Remets ton téléphone droit, Coach parle en vertical.</p>
   {% if athlete %}
   <button class="menu-bouton" type="button" popovertarget="menu" aria-label="Menu">{{ icone("menu") }}</button>
   <nav id="menu" class="menu" popover>

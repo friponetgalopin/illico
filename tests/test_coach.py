@@ -5,6 +5,7 @@ import json
 import pytest
 
 from app import coach, quota
+from app.routes import coach as coach_routes
 
 REPONSE = {
     "contexte": "Tu as fait ton seuil ce midi, tes jambes ont déjà travaillé.",
@@ -15,6 +16,7 @@ REPONSE = {
         {"titre": "Récupération", "type": "recuperation", "duree_min": 30, "objectif": "Tourner les jambes",
          "etapes": [{"nom": "Footing", "detail": "30 min à 6:40", "repetitions": 1}]},
         {"titre": "3 × 8 min seuil", "type": "seuil", "duree_min": 55, "objectif": "Travailler l'allure semi",
+         "conseil": "Finis le dernier bloc à fond si tu te sens bien",
          "etapes": [{"nom": "Échauffement", "detail": "15 min à 6:00", "repetitions": 1},
                     {"nom": "Bloc", "detail": "8 min à 4:15, récup 2 min", "repetitions": 3},
                     {"nom": "Retour au calme", "detail": "10 min à 6:10", "repetitions": 1}]},
@@ -54,6 +56,20 @@ def test_accueil_sans_strava(client):
     assert "Se connecter avec Strava" in r.text and "Menu" not in r.text
 
 
+IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile Safari"
+ANDROID = "Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36"
+FIREFOX = "Mozilla/5.0 (X11; Linux x86_64; rv:133.0) Gecko/20100101 Firefox/133.0"
+
+
+def test_installer_selon_appareil(client):
+    assert [coach_routes.plateforme(ua) for ua in (IPHONE, ANDROID, FIREFOX)] == ["ios", "android", None]
+    assert "Sur l'écran" in client.get("/", headers={"User-Agent": IPHONE}).text
+    assert "data-installer" not in client.get("/", headers={"User-Agent": FIREFOX}).text
+    # Seulement au chargement complet d'une page, pas quand HTMX remplace la scène.
+    r = client.get("/", headers={"User-Agent": ANDROID, "HX-Request": "true"})
+    assert "data-installer" not in r.text
+
+
 def test_retour_strava_sans_state_refuse(client):
     r = client.get("/strava/retour?code=x&scope=read,activity:read_all&state=y")
     assert "pas allée au bout" in r.text
@@ -86,7 +102,7 @@ def test_demande_complete(pret, conn, modele):
     assert "Temps disponible maintenant : 60 min" in contexte and "fatigué" in contexte
     assert "Mou du genou" not in contexte  # le libellé humoristique n'est pas envoyé au modèle
     assert "velocity" not in contexte and "Déroulé : 15 min à 6:00" in contexte
-    assert "10 km 40:15" in contexte and "marathon 3:46:00" in contexte
+    assert "10 km 40:15" in contexte and "marathon 3:46:00" in contexte and "dernières courses (aucune hier" in contexte
     d = conn.execute("SELECT statut, phrase_contexte FROM demande").fetchone()
     assert d["statut"] == "ok" and d["phrase_contexte"].startswith("Tu as fait")
     assert conn.execute("SELECT COUNT(*) FROM seance_proposee").fetchone()[0] == 3
@@ -109,7 +125,7 @@ def test_choisir_puis_changer(pret, conn, modele):
     pret.post("/demande", data={"minutes": "60", "energie": "3"})
     s = conn.execute("SELECT id, demande_id FROM seance_proposee WHERE position = 2").fetchone()
     r = pret.post(f"/seances/{s['id']}/choisir", headers={"HX-Request": "true"})
-    assert "× 3" in r.text and "Retour au calme" in r.text
+    assert "× 3" in r.text and "Retour au calme" in r.text and "Finis le dernier bloc à fond" in r.text
     assert conn.execute("SELECT SUM(choisie) FROM seance_proposee").fetchone()[0] == 1
     r = pret.get(f"/partials/propositions/{s['demande_id']}", headers={"HX-Request": "true"})
     assert "Une autre, alors" in r.text and "is-choisie" in r.text

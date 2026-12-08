@@ -1,5 +1,6 @@
 {% from "macros.html" import bulle %}
 <form class="sequence" x-data="sequence" hx-post="/demande" hx-target="#scene">
+  {% include "partials/_installer.html" %}
   {% if note %}{{ bulle(note, suivant=True) }}{% endif %}
   {% call bulle("Combien de temps devant toi ?") %}
   <div class="duree" x-data="duree" data-minutes="{{ minutes }}">
@@ -17,15 +18,18 @@
   <button type="button" class="btn" x-on:click="suivante">Continuer</button>
   {% endcall %}
   {% call bulle("Et côté énergie ?") %}
-  <fieldset class="jauge">
+  <fieldset class="jauge" x-data="jauge">
     <legend class="visually-hidden">Énergie, de 1 à 5</legend>
-    <div class="jauge-crans">
+    <div class="jauge-piste" x-on:pointerdown="saisir" x-on:pointermove="glisser" x-on:pointerup="lacher"
+         x-on:pointercancel="lacher">
+      <span class="jauge-rempli" aria-hidden="true"></span>
       {% for n in [1, 2, 3, 4, 5] %}
       <label class="jauge-cran">
         <input class="visually-hidden" type="radio" name="energie" value="{{ n }}"{% if n == 3 %} checked{% endif %}>
         <span class="visually-hidden">{{ energies[n] }}</span>
       </label>
       {% endfor %}
+      <span class="jauge-curseur" aria-hidden="true"></span>
     </div>
     <p class="jauge-libelle" aria-hidden="true">
       {% for n in [1, 2, 3, 4, 5] %}<span class="jauge-l{{ n }}">{{ energies[n] }}</span>{% endfor %}

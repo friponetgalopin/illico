@@ -1,0 +1,25 @@
+{# Proposer d'installer l'app (PWA), selon l'appareil deviné côté serveur. Retirée côté navigateur si l'app est
+   déjà installée, après « Ne plus me demander » (localStorage) ou « Pas maintenant » (le temps de la session). #}
+{% from "macros.html" import bulle, icone %}
+{% if plateforme and pleine_page %}
+<div class="installer" data-installer>
+  {% call bulle("Mets-moi sur ton écran d'accueil, je m'ouvrirai comme une vraie app.") %}
+  {% if plateforme == "ios" %}
+  <p class="installer-etape">Touche {{ icone("partager") }} <strong>Partager</strong>, puis
+    {{ icone("ajouter") }} <strong>Sur l'écran d'accueil</strong>.</p>
+  {% elif plateforme == "mac" %}
+  <p class="installer-etape">Touche {{ icone("partager") }} <strong>Partager</strong>, puis
+    <strong>Ajouter au Dock</strong> (sur iPad : {{ icone("ajouter") }} <strong>Sur l'écran d'accueil</strong>).</p>
+  {% else %}
+  <button class="btn" type="button" x-show="peutInstaller" x-on:click="installer">Installer</button>
+  <p class="installer-etape" x-show="sansInstaller">
+    {% if plateforme == "android" %}Touche {{ icone("points") }} en haut à droite, puis
+    {{ icone("installer") }} <strong>Installer l'application</strong>.
+    {% else %}Clique sur {{ icone("installer") }} à droite de la barre d'adresse.{% endif %}
+  </p>
+  {% endif %}
+  <button class="btn btn-secondaire" type="button" x-on:click="plusTard">Pas maintenant</button>
+  <button class="btn-discret" type="button" x-on:click="plusDemander">Ne plus me demander</button>
+  {% endcall %}
+</div>
+{% endif %}

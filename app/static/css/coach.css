@@ -43,6 +43,21 @@
 }
 
 @layer components {
+  .marque {
+    position: absolute; z-index: 2; top: calc(var(--space-3) + env(safe-area-inset-top)); left: var(--space-4);
+    display: flex; align-items: center; height: var(--tap);
+    color: var(--color-encre); font-size: var(--step--1); font-weight: 900;
+  }
+  /* Téléphone couché : l'écran ne tient pas, on demande de le redresser (le manifeste fixe le portrait une
+     fois l'app installée ; un navigateur ne permet pas de bloquer la rotation). */
+  .paysage { display: none; }
+  @media (orientation: landscape) and (max-height: 30rem) and (pointer: coarse) {
+    .paysage {
+      position: fixed; z-index: 10; inset: 0; display: grid; place-items: center; padding: var(--space-5);
+      background: var(--color-piste); color: var(--color-fond);
+      font-size: var(--step-2); font-weight: 900; text-align: center; text-wrap: balance;
+    }
+  }
   .menu-bouton {
     position: absolute; z-index: 2; top: calc(var(--space-3) + env(safe-area-inset-top)); right: var(--space-3);
     display: grid; place-items: center; min-width: var(--tap); height: var(--tap); padding: 0 var(--space-2);
@@ -68,15 +83,14 @@
   /* ——— la bulle ——— */
   .bulle {
     position: relative; overflow-y: auto; overscroll-behavior: contain;
-    padding: var(--space-4) var(--space-5); border: 2px solid var(--color-ligne); border-radius: var(--radius-l);
+    padding: var(--space-5); border: 2px solid var(--color-ligne); border-radius: var(--radius-l);
     background: var(--color-fond); box-shadow: 0 var(--tranche) 0 var(--color-ligne);
     font-size: var(--step-2); font-weight: 800; line-height: 1.3;
     animation: apparait 0.22s var(--rebond);
   }
-  /* Les cartes dans la bulle : même marge sur les quatre côtés (la tranche des cartes en plus en bas)
-     et des arrondis concentriques. */
+  /* Les cartes dans la bulle : même marge sur les quatre côtés et des arrondis concentriques. */
   .bulle:has(.cartes) {
-    padding: var(--space-3) var(--space-3) calc(var(--space-3) + var(--tranche));
+    padding: var(--space-3);
     border-radius: calc(var(--radius) + var(--space-3));
     & .bulle-texte { padding: var(--space-1) var(--space-2) 0; }
   }
@@ -85,6 +99,7 @@
   .bulle-suite {
     display: none; gap: var(--space-3); margin-top: var(--space-4);
     font-size: var(--step-0); font-weight: 600; line-height: 1.4;
+    padding-bottom: var(--tranche); /* le dernier bouton ou la dernière carte a sa tranche : même marge visible */
   }
   .bulle.is-done .bulle-suite { display: grid; animation: monte 0.25s var(--ease); }
   .bulle:has(.bulle-suivant) { padding-right: calc(var(--tap) + var(--space-2)); }
@@ -112,6 +127,16 @@
   body.attend .scene { display: none; }
   body.attend .bulle-attente { display: flex; }
 
+  /* ——— installer l'app ——— */
+  .installer-etape {
+    font-size: var(--step-1); font-weight: 700; line-height: 1.5;
+    & .icone { display: inline; width: 1.3em; height: 1.3em; vertical-align: -0.3em; color: var(--color-piste); }
+  }
+  .btn-discret {
+    min-height: var(--tap); border: 0; background: none; color: var(--color-gris);
+    font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+  }
+
   /* ——— temps disponible ——— */
   .duree { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--space-3); }
   .btn-rond { width: 3.25rem; padding: 0; border-radius: 50%; font-size: var(--step-3); line-height: 1; }
@@ -127,43 +152,68 @@
     & span { color: var(--color-gris); font-size: var(--step-2); }
   }
 
-  /* ——— énergie : une jauge de 5 crans qui montent ; seul le libellé choisi s'affiche ——— */
-  .jauge { display: grid; gap: var(--space-2); border: 0; }
-  .jauge-crans { display: grid; grid-template-columns: repeat(5, 1fr); align-items: end; gap: var(--space-2); }
-  .jauge-cran {
-    display: block; border-radius: 0.6rem; background: var(--color-voile); cursor: pointer;
-    box-shadow: inset 0 0 0 2px var(--color-ligne); transition: background 0.15s;
-    &:nth-child(1) { height: 2.5rem; } &:nth-child(2) { height: 3.25rem; } &:nth-child(3) { height: 4rem; }
-    &:nth-child(4) { height: 4.75rem; } &:nth-child(5) { height: 5.5rem; }
-    &:has(:focus-visible) { outline: 3px solid var(--color-piste); outline-offset: 2px; }
+  /* ——— énergie : une piste à 5 crans ; le curseur glisse jusqu'au cran choisi et prend sa couleur en fondu.
+     Les radios restent le vrai champ (clavier : flèches) ; --i (0 à 4) place le curseur et le remplissage. ——— */
+  .jauge {
+    display: grid; gap: var(--space-3); border: 0; --i: 2; --niveau: var(--color-gazon);
+    --glisse: cubic-bezier(0.34, 1.25, 0.64, 1); /* un léger dépassement, sans sortir de la piste */
   }
+  .jauge-piste {
+    position: relative; display: grid; grid-template-columns: repeat(5, 1fr); height: 3.5rem;
+    touch-action: none; cursor: pointer;
+    /* le rail, d'un centre de cran à l'autre */
+    &::before {
+      content: ""; position: absolute; inset: 50% calc(10% - 0.375rem) auto; height: 0.75rem; translate: 0 -50%;
+      border-radius: 999px; background: var(--color-voile); box-shadow: inset 0 0 0 2px var(--color-ligne);
+    }
+  }
+  .jauge-rempli {
+    position: absolute; left: calc(10% - 0.375rem); top: 50%; height: 0.75rem; translate: 0 -50%;
+    border-radius: 999px; width: calc(var(--i) * 20% + 0.75rem); background: var(--niveau);
+    transition: width 0.45s var(--glisse), background-color 0.35s var(--ease);
+  }
+  .jauge-cran {
+    position: relative; display: grid; place-items: center; cursor: pointer;
+    &::after {
+      content: ""; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--color-ligne);
+      transition: background-color 0.35s var(--ease);
+    }
+    &:has(~ .jauge-cran :checked)::after { background: rgb(255 255 255 / 0.7); }
+  }
+  .jauge-curseur {
+    position: absolute; top: 50%; left: calc((var(--i) + 0.5) * 20%); translate: -50% -50%;
+    width: 2.75rem; aspect-ratio: 1; border-radius: 50%; pointer-events: none;
+    background: var(--niveau); border: 4px solid var(--color-fond);
+    box-shadow: 0 0 0 2px var(--niveau), 0 var(--tranche) 0 2px var(--color-ligne);
+    transition: left 0.45s var(--glisse), background-color 0.35s var(--ease), box-shadow 0.35s var(--ease);
+  }
+  .jauge-piste:has(:focus-visible) .jauge-curseur { outline: 3px solid var(--color-piste); outline-offset: 3px; }
+  @media (pointer: coarse) { .jauge-piste:has(:focus-visible) .jauge-curseur { outline: none; } }
+  /* Libellés empilés au même endroit : seul celui du cran choisi est visible, en fondu. */
   .jauge-libelle {
-    text-align: center; font-size: var(--step-1); font-weight: 900;
-    & span { display: none; }
+    display: grid; text-align: center; font-size: var(--step-1); font-weight: 900;
+    & span { grid-area: 1 / 1; opacity: 0; translate: 0 0.25rem; transition: opacity 0.25s, translate 0.25s; }
   }
   .jauge:has([value="1"]:checked) {
-    --niveau: var(--color-ardoise); --niveau-texte: var(--color-ardoise-fonce);
-    & .jauge-l1 { display: inline; }
+    --i: 0; --niveau: var(--color-ardoise);
+    & .jauge-l1 { opacity: 1; translate: 0; color: var(--color-ardoise-fonce); }
   }
   .jauge:has([value="2"]:checked) {
-    --niveau: var(--color-lagon); --niveau-texte: var(--color-lagon-fonce);
-    & .jauge-l2 { display: inline; }
+    --i: 1; --niveau: var(--color-lagon);
+    & .jauge-l2 { opacity: 1; translate: 0; color: var(--color-lagon-fonce); }
   }
   .jauge:has([value="3"]:checked) {
-    --niveau: var(--color-gazon); --niveau-texte: var(--color-gazon-fonce);
-    & .jauge-l3 { display: inline; }
+    --i: 2; --niveau: var(--color-gazon);
+    & .jauge-l3 { opacity: 1; translate: 0; color: var(--color-gazon-fonce); }
   }
   .jauge:has([value="4"]:checked) {
-    --niveau: var(--color-chrono); --niveau-texte: var(--color-encre);
-    & .jauge-l4 { display: inline; }
+    --i: 3; --niveau: var(--color-chrono);
+    & .jauge-l4 { opacity: 1; translate: 0; color: var(--color-encre); }
   }
   .jauge:has([value="5"]:checked) {
-    --niveau: var(--color-tartan); --niveau-texte: var(--color-tartan-fonce);
-    & .jauge-l5 { display: inline; }
+    --i: 4; --niveau: var(--color-tartan);
+    & .jauge-l5 { opacity: 1; translate: 0; color: var(--color-tartan-fonce); }
   }
-  /* Les crans jusqu'au choisi prennent la couleur du niveau : tous ceux qui ne sont pas après lui. */
-  .jauge-cran:has(:checked), .jauge-cran:has(~ .jauge-cran :checked) { background: var(--niveau); box-shadow: none; }
-  .jauge-libelle span { color: var(--niveau-texte); }
 
   /* ——— séances : la couleur dit l'intensité ——— */
   .carte-footing, .carte-recuperation, .carte-sortie_longue { --intensite: var(--color-gazon); }
@@ -192,7 +242,7 @@
   }
   .carte-titre { min-width: 0; }
   /* Le choix du coach : entouré de jaune chrono, avec son étiquette posée sur le bord. */
-  .carte.is-coach { border-color: var(--color-chrono); box-shadow: 0 var(--tranche) 0 var(--color-chrono-fonce); }
+  .carte.is-coach { border-color: var(--color-chrono); box-shadow: 0 var(--tranche) 0 var(--color-chrono); }
   .carte-coach {
     position: absolute; top: -0.7rem; right: var(--space-3); padding: 0 var(--space-2);
     border-radius: 999px; background: var(--color-chrono); color: var(--color-encre);
@@ -201,7 +251,7 @@
   .carte.is-coach { margin-top: var(--space-2); }
   .carte-renforcement { --intensite: var(--color-lagon); }
   .carte-repos { --intensite: var(--color-ardoise); }
-  .seance-objectif { font-size: var(--step-0); line-height: 1.4; }
+  .seance-note { font-size: var(--step-0); line-height: 1.4; }
 
   .etapes { display: grid; gap: var(--space-2); list-style: none; }
   .etape {

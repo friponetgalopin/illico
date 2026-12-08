@@ -15,7 +15,7 @@ def env(name: str, default: str = "") -> str:
     return os.environ.get(PREFIX + name, default)
 
 
-TITLE = "OneTapCoach"
+TITLE = "One Tap Coach"
 DATA_DIR = Path(env("DATA_DIR", "data"))
 DB_PATH = DATA_DIR / "onetapcoach.sqlite3"
 HOST = env("HOST", "127.0.0.1")

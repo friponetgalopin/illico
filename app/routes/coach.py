@@ -3,6 +3,7 @@ complète au premier chargement, seule ensuite (HTMX remplace #scene)."""
 
 import json
 import logging
+import re
 import sqlite3
 from datetime import datetime
 
@@ -23,9 +24,23 @@ def scene(request: Request, nom: str, conn: sqlite3.Connection, **ctx):
     """Une séquence de bulles : seule pour HTMX, dans la page sinon."""
     athlete = auth.athlete_courant(request, conn)
     ctx |= {"sequence": nom, "athlete": athlete, "energies": contexte.ENERGIES}
+    ctx |= {"plateforme": plateforme(request.headers.get("user-agent", "")), "pleine_page": not is_htmx(request)}
     if is_htmx(request):
         return render(request, f"partials/_{nom}.html", **ctx)
     return render(request, "index.html", **ctx)
+
+
+def plateforme(ua: str) -> str | None:
+    """Pour expliquer l'installation de l'app. None : navigateur qui ne sait pas installer (Firefox ordinateur)."""
+    if re.search(r"iPhone|iPad|iPod", ua):
+        return "ios"
+    if "Android" in ua:
+        return "android"
+    if "Firefox" in ua:
+        return None
+    if "Chrome" in ua or "Edg/" in ua:
+        return "ordinateur"
+    return "mac" if "Macintosh" in ua else None  # Safari sur Mac, et l'iPad qui se présente comme un Mac
 
 
 def _depart(athlete: sqlite3.Row | None) -> str:
@@ -112,9 +127,10 @@ def demande(request: Request, minutes: str = Form(""), energie: str = Form(""), 
         )
         for pos, s in enumerate(reponse["seances"]):
             conn.execute(
-                """INSERT INTO seance_proposee(demande_id, position, titre, type, duree_min, pourquoi, etapes_json,
-                       choix_coach) VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+                """INSERT INTO seance_proposee(demande_id, position, titre, type, duree_min, pourquoi, conseil,
+                       etapes_json, choix_coach) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                 (demande_id, pos, s["titre"].strip(), s["type"], s["duree_min"], s["objectif"].strip().rstrip("."),
+                 str(s.get("conseil") or "").strip().rstrip(".") or None,
                  json.dumps(s["etapes"], ensure_ascii=False), pos + 1 == reponse["choix_coach"]),
             )  # fmt: skip
     return _propositions(request, conn, athlete, demande_id, retour=False)

@@ -28,7 +28,7 @@ entraîneur au bord de la piste : phrases courtes, faits, chiffres. Jamais méch
 Tu reçois le contexte d'entraînement d'un coureur et le créneau qu'il a maintenant. Tu réponds en JSON :
 - contexte : UNE phrase parlée, avec un verbe conjugué, de 25 mots maximum : ce que tu retiens de ses \
 dernières sorties. Un ou deux faits précis, pas une liste de chiffres. Respecte les dates du contexte \
-(« aujourd'hui », « hier ») sans les déplacer.
+sans les déplacer. N'écris « hier » ou « aujourd'hui » que si le contexte les emploie.
 - logique : UNE phrase parlée, avec un verbe conjugué, de 25 mots maximum : ce que tu cherches aujourd'hui, \
 compte tenu de son énergie et de son temps.
 - seances : exactement 3 options différentes, de la plus facile à la plus exigeante.
@@ -40,10 +40,13 @@ Seulement si la fatigue ou la charge récente le justifie.
 - recuperation, footing, sortie_longue, progressif : course en endurance.
 - fractionne, seuil, cotes : qualité (les côtes travaillent la force et la foulée).
 - renforcement : gainage et exercices au poids du corps, sans matériel, chaque exercice en étape.
-Choisis les types selon le contexte et ses objectifs, sans reprendre toujours les mêmes.
+Choisis les types selon le contexte et ses objectifs, sans reprendre toujours les mêmes. Les 3 options \
+diffèrent vraiment par leur contenu : jamais trois footings qui ne changent que par la durée. Au moins une \
+option sort de l'ordinaire (forme de séance, terrain, exercice) tout en restant adaptée au contexte.
 
 Règles d'entraînement :
-- Respecte la ligne « Durée de chaque séance » du contexte.
+- Respecte la ligne « Durée de chaque séance » du contexte. Une séance bien plus courte que le temps \
+disponible est permise si elle est plus utile.
 - duree_min = somme réelle des étapes, répétitions comprises.
 - Footing et récupération : autour de l'allure de ses footings récents, plus lent si l'énergie est basse.
 - Allures en min/km, en fourchette (« 5:50-6:10 »), calculées depuis ses records et ses dernières séances.
@@ -53,12 +56,16 @@ seuil ou cotes, et aucune étape n'est plus rapide que l'allure marathon.
 - Une récupération ou un footing tient en une ou deux étapes, sans échauffement séparé.
 - Une séance de qualité commence par un échauffement et finit par un retour au calme.
 - Tiens compte de ses objectifs.
-- Pour situer une séance, reprends le mot exact du contexte (« aujourd'hui », « hier », « il y a 3 jours »).
+- Pour situer une séance, reprends le mot exact du contexte (« il y a 3 jours »).
 - N'invente rien qui n'est pas dans le contexte : ni douleur, ni blessure, ni météo, ni sensation.
 - Pour une séance avec un déroulé, cite l'allure de ses blocs, jamais la moyenne de toute la sortie.
 - Ne recopie pas le chiffre d'énergie (« énergie 4/5 ») : dis-le avec des mots.
 - titre : 2 à 4 mots (« Footing souple », « 3 × 8 min seuil »).
-- objectif : une seule formule à l'infinitif, 6 mots maximum, sans point (« Entretenir le volume sans fatigue »).
+- objectif : ce que la séance travaille, à l'infinitif, en français naturel, 12 mots maximum, sans point \
+(« Entretenir le volume sans ajouter de fatigue »).
+- conseil : comment la réussir, ou une variante, en une phrase de 12 mots maximum, sans point, sans répéter \
+les allures ni les durées des étapes \
+(« Finis le dernier bloc à fond si tu te sens bien », « Essaie de respirer uniquement par le nez »).
 - etapes : nom court (Échauffement, Bloc, Récupération, Retour au calme…) ; detail = durée ou distance et \
 allure, avec la récup entre répétitions, pour UNE répétition (« 400 m à 3:35-3:40, récup 200 m trot ») ; \
 repetitions = nombre de fois que l'étape se répète, 1 sinon.
@@ -89,12 +96,13 @@ SCHEMA = {
             "items": {
                 "type": "object",
                 "additionalProperties": False,
-                "required": ["titre", "type", "duree_min", "objectif", "etapes"],
+                "required": ["titre", "type", "duree_min", "objectif", "conseil", "etapes"],
                 "properties": {
                     "titre": {"type": "string"},
                     "type": {"type": "string", "enum": TYPES},
                     "duree_min": {"type": "integer"},
                     "objectif": {"type": "string"},
+                    "conseil": {"type": "string"},
                     "etapes": {
                         "type": "array",
                         "minItems": 1,
@@ -170,8 +178,6 @@ def valider(brut: str, minutes: int) -> dict:
                 raise CoachErreur("étape incomplète")
     if d.get("choix_coach") not in (1, 2, 3):
         raise CoachErreur("choix du coach manquant")
-    if sum(s["duree_min"] < minutes * 0.6 for s in seances) > 1:
-        raise CoachErreur(f"séances trop courtes pour {minutes} min")
     return d
 
 

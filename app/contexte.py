@@ -84,6 +84,14 @@ def _derniere_dure(conn: sqlite3.Connection, seances: list[sqlite3.Row], mainten
     return "Aucune séance dure parmi les dernières courses. Séance dure autorisée aujourd'hui : oui."
 
 
+def _recentes(seances: list[sqlite3.Row], maintenant: datetime) -> str:
+    """Dit en clair s'il y a eu une course hier ou aujourd'hui : sinon le modèle plaçait des sorties « hier »."""
+    jours = {(maintenant.date() - datetime.fromisoformat(a["date_locale"]).date()).days for a in seances}
+    if jours & {0, 1}:
+        return ""
+    return " (aucune hier ni aujourd'hui)"
+
+
 def _allure_footing(conn: sqlite3.Connection, seances: list[sqlite3.Row]) -> str:
     vitesses = sorted(a["vitesse_moy"] for a in seances if a["vitesse_moy"] and not _dure(conn, a))
     if not vitesses:
@@ -113,8 +121,7 @@ def construire(conn: sqlite3.Connection, athlete: sqlite3.Row, minutes: int, ene
     lignes = [
         f"Aujourd'hui : {date_longue(maintenant)}, {maintenant:%H:%M}.",
         f"Prénom : {athlete['prenom'] or 'inconnu'}.",
-        f"Temps disponible maintenant : {minutes} min. Durée de chaque séance : entre {round(minutes * 0.6)} et "
-        f"{minutes} min ; une seule des trois peut être plus courte, et seulement si c'est une récupération.",
+        f"Temps disponible maintenant : {minutes} min. Durée de chaque séance : {minutes} min au plus.",
         f"Énergie déclarée : {energie}/5 ({ENERGIES_MODELE[energie]}).",
         f"Objectifs (écrits par le coureur) : {athlete['objectifs'] or 'aucun'}",
         f"FC max observée : {round(fc_max) if fc_max else 'inconnue'}.",
@@ -132,7 +139,7 @@ def construire(conn: sqlite3.Connection, athlete: sqlite3.Row, minutes: int, ene
         f"28 derniers jours {_volume(conn, athlete['id'], maintenant, 28)}.",
         _allure_footing(conn, seances),
         _derniere_dure(conn, seances, maintenant),
-        f"{len(seances)} dernières courses, de la plus récente à la plus ancienne :",
+        f"{len(seances)} dernières courses{_recentes(seances, maintenant)}, de la plus récente à la plus ancienne :",
     ]
     lignes += [_ligne(conn, a, maintenant) for a in seances] or ["- aucune course enregistrée."]
     return "\n".join(lignes)

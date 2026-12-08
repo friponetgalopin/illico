@@ -44,6 +44,19 @@ function ecrireBulle(bulle) {
   }, VITESSE_MS);
 }
 
+// Installation de l'app : Chrome et Edge proposent leur fenêtre ; on la garde pour le bouton « Installer ».
+let installation = null;
+window.addEventListener("beforeinstallprompt", (event) => {
+  event.preventDefault();
+  installation = event;
+  window.dispatchEvent(new Event("installable"));
+});
+const appInstallee = () =>
+  matchMedia("(display-mode: standalone)").matches ||
+  navigator.standalone ||
+  localStorage.getItem("installer") === "non" ||
+  sessionStorage.getItem("installer") === "plus-tard";
+
 // Pendant une requête HTMX, la scène laisse la place à la bulle « Coach écrit… ».
 document.addEventListener("htmx:beforeRequest", () => document.body.classList.add("attend"));
 document.addEventListener("htmx:afterRequest", () => document.body.classList.remove("attend"));
@@ -51,7 +64,13 @@ document.addEventListener("htmx:afterRequest", () => document.body.classList.rem
 document.addEventListener("alpine:init", () => {
   Alpine.data("sequence", () => ({
     index: 0,
+    peutInstaller: false,
     init() {
+      if (appInstallee()) this.$el.querySelectorAll("[data-installer]").forEach((e) => e.remove());
+      this.peutInstaller = Boolean(installation);
+      window.addEventListener("installable", () => {
+        this.peutInstaller = true;
+      });
       this.bulles = Array.from(this.$el.querySelectorAll(".bulle"));
       this.montrer(0);
     },
@@ -74,6 +93,47 @@ document.addEventListener("alpine:init", () => {
     },
     precedente() {
       if (this.index > 0) this.montrer(this.index - 1);
+    },
+    get sansInstaller() {
+      return !this.peutInstaller;
+    },
+    async installer() {
+      installation.prompt();
+      const { outcome } = await installation.userChoice;
+      installation = null;
+      this.peutInstaller = false;
+      if (outcome === "accepted") this.suivante();
+    },
+    plusTard() {
+      sessionStorage.setItem("installer", "plus-tard");
+      this.suivante();
+    },
+    plusDemander() {
+      localStorage.setItem("installer", "non");
+      this.suivante();
+    },
+  }));
+
+  // Jauge d'énergie : toucher ou glisser le long de la piste coche le cran le plus proche (les radios font le reste).
+  Alpine.data("jauge", () => ({
+    tient: false,
+    choisir(event) {
+      const crans = this.$el.querySelectorAll("input[name=energie]");
+      const piste = event.currentTarget.getBoundingClientRect();
+      const i = Math.round(((event.clientX - piste.left) / piste.width) * crans.length - 0.5);
+      const cran = crans[Math.min(crans.length - 1, Math.max(0, i))];
+      if (!cran.checked) cran.checked = true;
+    },
+    saisir(event) {
+      this.tient = true;
+      event.currentTarget.setPointerCapture(event.pointerId);
+      this.choisir(event);
+    },
+    glisser(event) {
+      if (this.tient) this.choisir(event);
+    },
+    lacher() {
+      this.tient = false;
     },
   }));
 

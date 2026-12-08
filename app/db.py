@@ -111,7 +111,8 @@ CREATE TABLE IF NOT EXISTS seance_proposee (
     pourquoi    TEXT NOT NULL,
     etapes_json TEXT NOT NULL,
     choisie     INTEGER NOT NULL DEFAULT 0,
-    choix_coach INTEGER NOT NULL DEFAULT 0
+    choix_coach INTEGER NOT NULL DEFAULT 0,
+    conseil     TEXT
 );
 """
 
@@ -162,6 +163,8 @@ def _migrate(conn: sqlite3.Connection) -> None:
     """
     if "choix_coach" not in columns(conn, "seance_proposee"):
         conn.execute("ALTER TABLE seance_proposee ADD COLUMN choix_coach INTEGER NOT NULL DEFAULT 0")
+    if "conseil" not in columns(conn, "seance_proposee"):
+        conn.execute("ALTER TABLE seance_proposee ADD COLUMN conseil TEXT")
 
 
 def init() -> None:

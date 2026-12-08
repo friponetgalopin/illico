@@ -17,6 +17,27 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-08 — Troisième série : jauge animée, conseil, installation de l'app (Claude)
+
+- Fait, côté utilisateur :
+  - L'énergie se règle sur une piste à 5 crans. Le curseur glisse jusqu'au cran touché (ou suit le doigt) et
+    prend sa couleur en fondu. Les radios restent le vrai champ, donc les flèches du clavier marchent.
+  - Une bulle propose d'installer l'app avant la connexion Strava, ou en tête de l'écran suivant si on est déjà
+    connecté. Le texte dépend de l'appareil : iPhone, Android, Chrome ou Edge sur ordinateur, Safari sur Mac.
+    Bouton « Installer » quand le navigateur le permet. « Pas maintenant » vaut pour la session,
+    « Ne plus me demander » est gardé dans le navigateur.
+  - Titre « One Tap Coach » en haut à gauche. Téléphone couché : un écran demande de le redresser.
+  - Bulle : 1,5 rem de marge partout, plus la tranche du dernier bouton.
+  - Un seul jaune pour la carte « Choix du coach ».
+  - Écran de séance : « Objectif » plus long, et nouveau « Conseil ».
+- Fait, côté données : colonne `seance_proposee.conseil` (migration additive). Le modèle renvoie `conseil`.
+  Plus de durée minimale par séance (seulement 5 min hors repos, et pas plus que le temps disponible). Le
+  contexte dit « (aucune hier ni aujourd'hui) » en tête de la liste des courses quand c'est le cas.
+- Décision : orientation portrait dans le manifeste (respectée par l'app installée sur Android). Le navigateur ne
+  permet pas de bloquer la rotation, d'où l'écran « redresse ton téléphone ».
+- Décision : appareil deviné côté serveur (User-Agent). L'iPad qui se présente comme un Mac reçoit les
+  consignes Mac, avec une mention pour l'iPad.
+
 ## 2026-12-08 — Deuxième série de retours : jauge, choix du coach, repos (Claude)
 
 - Fait, côté utilisateur : énergie en jauge de 5 crans (seul le libellé choisi s'affiche, 3 par défaut, bouton

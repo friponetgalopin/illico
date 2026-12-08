@@ -13,7 +13,8 @@
     </li>
     {% endfor %}
   </ol>
-  <p class="seance-objectif"><strong>Objectif :</strong> {{ seance.pourquoi }}</p>
+  <p class="seance-note"><strong>Objectif :</strong> {{ seance.pourquoi }}</p>
+  {% if seance.conseil %}<p class="seance-note"><strong>Conseil :</strong> {{ seance.conseil }}</p>{% endif %}
   <button class="btn btn-secondaire" type="button" hx-get="/partials/propositions/{{ seance.demande_id }}" hx-target="#scene">Changer de séance</button>
   {% endcall %}
 </div>

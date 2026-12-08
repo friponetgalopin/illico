@@ -1,6 +1,7 @@
 {% from "macros.html" import bulle %}
 <form class="sequence" x-data="sequence" hx-post="/objectifs" hx-target="#scene">
   {% if premiere and athlete and athlete.prenom and not erreur %}{{ bulle("Salut " ~ athlete.prenom ~ ".", suivant=True) }}{% endif %}
+  {% if not erreur %}{% include "partials/_installer.html" %}{% endif %}
   {% call bulle(erreur or ("Avant tout : tu cours pour quoi ?" if premiere else "Tes objectifs. Change ce qui a bougé.")) %}
   <label class="champ">
     <span class="visually-hidden">Tes objectifs</span>
