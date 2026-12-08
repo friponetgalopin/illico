@@ -11,7 +11,8 @@ curl -LsSf https://astral.sh/uv/install.sh | sh    # macOS, Linux
 # Windows : powershell -c "irm https://astral.sh/uv/install.ps1 | iex"
 
 uv sync       # dépendances dans .venv
-uv run dev    # http://localhost:8000, rechargement auto
+uv run dev    # http://localhost:8000, rechargement auto (code d'accès : uv run onetapcoach code)
+              # ONETAPCOACH_OPENROUTER_KEY=… pour que Coach réponde ; sans STRAVA_CLIENT_ID, faux Strava
 ```
 
 La base SQLite est dans `data/`, créé au premier lancement : le supprimer repart de zéro.
@@ -37,4 +38,5 @@ Lire dans cet ordre :
 | [CLAUDE.md](CLAUDE.md) | les consignes de Claude |
 
 Le code : `app/main.py` (application, en-têtes, santé), `app/routes/` (les pages et fragments HTMX),
+`app/strava.py` + `app/strava_faux.py`, `app/sync.py`, `app/blocs.py` (découpage), `app/contexte.py`, `app/coach.py`,
 `app/db.py` (SQLite, migrations), `app/templates/`, `app/static/`, `tests/`.

@@ -17,6 +17,40 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-08 — Première version complète : Coach, faux Strava, découpage des séances (Claude)
+
+- Fait, côté utilisateur : tout se passe dans une bulle au-dessus de l'avatar Rive. Connexion Strava (simulée) →
+  objectifs (une fois) → temps (compteur ± 10 min, heures et minutes modifiables) → énergie (5 boutons) → « Coach
+  écrit… » → phrase de contexte → phrase de logique → 3 séances en cartes → détail en étapes avec badge de
+  répétitions → « Changer de séance ». Menu : Recommencer, Modifier mes objectifs, Mentions légales, Déconnecter
+  Strava (confirmation, puis tout est effacé).
+- Fait, côté données : tables `athlete`, `activity` (flux brut dans `streams_json`), `bloc`, `record`, `demande`,
+  `seance_proposee` (app/db.py). Trajet d'une demande :
+  `POST /demande → sync.synchroniser (Strava : liste + détail + flux des nouvelles) → blocs.decouper →
+  sync.scanner_records (10 appels) → contexte.construire (texte, jamais le flux) → coach.proposer (OpenRouter,
+  schéma JSON strict, revérifié, 2 essais) → demande + seance_proposee → partials/_propositions.html`.
+  Tâche de fond : timer `records` toutes les 15 min (60 appels Strava au plus) pour remonter l'historique.
+- Décision : découpage = tours de montre s'ils ne sont pas automatiques (1 km / 1 mile), sinon flux de vitesse
+  lissé + seuil entre l'allure la plus rapide et la suivante (k-moyennes à 3 groupes : avec 2, une récup marchée
+  faisait passer l'échauffement en « rapide ») + fusion des morceaux < 10 s + regroupement des répétitions. Écarté
+  pour l'instant : les paliers « l'allure ne bouge pas trop » (à reprendre si les progressifs sont mal décrits).
+- Décision : records = dernier `best_effort` marqué `pr_rank = 1` par distance (l'API n'a pas d'appel « records »).
+- Décision : modèle `openai/gpt-oss-120b` via OpenRouter, raisonnement « medium » (1 à 2,5 s, servi par Cerebras),
+  fournisseurs sans conservation des données. Ce que le code calcule au lieu de le confier au modèle : l'écart en
+  jours de chaque séance (avec des dates ou « avant-hier », il les décalait), le droit à une séance dure (48 h),
+  l'allure des footings, les bornes de durée. Le modèle reçoit « fatigué », pas « Mou du genou » (il inventait
+  une douleur au genou).
+- Décision : lecteur Rive `@rive-app/canvas-lite` 2.58.0 (rive.js 560 ko + wasm 0,9 Mo, 380 ko compressé),
+  au lieu du build complet (wasm 2,4 Mo) : la liaison de données (IsTalking) y est. Exige `'wasm-unsafe-eval'`
+  dans `script-src`, seule entorse à la CSP stricte. Le wasm est servi par l'app, jamais par unpkg.
+- Décision : police Nunito (remplace Inter). Dépendance `httpx` passée en production (appels Strava et OpenRouter).
+- Design : bleu piste #1F6BFF (action, fond sur ordinateur), jaune chrono #FFC629 (répétitions), rouge tartan
+  #EE4B33 (séances dures, danger), vert gazon #22B35E (séances faciles), encre #1A2333 sur blanc. Boutons et bulles
+  « à tranche » (dessous plus sombre de 4 px). La couleur d'une séance dit son intensité.
+- Question ouverte : quota prêt (app/quota.py, `ACTIF = False`) ; écran « quota atteint » à dessiner avec
+  l'abonnement.
+- À suivre : → TODO.md
+
 ## 2026-12-08 — Création et verrou par code d'accès (Claude)
 
 - Fait : projet initialisé (`onetapcoach`, titre provisoire « OneTapCoach ») ; tout le site est fermé derrière un

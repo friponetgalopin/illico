@@ -1,0 +1,176 @@
+/* L'écran du dialogue : cadre, avatar, bulle de Coach, et ce qu'on met dedans (durée, énergie, séances). */
+
+@layer layout {
+  .ecran {
+    position: relative; height: 100svh; overflow: hidden; background: var(--color-fond);
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  /* Ordinateur : le cadre du téléphone au centre, sur le bleu piste. */
+  @media (min-width: 48rem) {
+    body { display: grid; place-items: center; min-height: 100svh; background: var(--color-piste); }
+    .ecran {
+      width: var(--cadre); height: min(100svh - 4rem, 58rem);
+      border-radius: var(--radius-ecran); box-shadow: 0 0.5rem 0 var(--color-piste-fonce);
+    }
+  }
+
+  /* La scène tient au-dessus de l'avatar ; la bulle s'y pose en bas, sa pointe vers la tête de Coach. */
+  .scene {
+    position: absolute; z-index: 1; inset: var(--space-6) var(--space-4) calc(var(--avatar) * 0.95) var(--space-4);
+    margin-top: env(safe-area-inset-top); margin-bottom: env(safe-area-inset-bottom);
+    display: flex; flex-direction: column; justify-content: flex-end;
+    &::after {
+      content: ""; position: absolute; left: 3.25rem; bottom: -0.55rem; width: 1.25rem; height: 1.25rem;
+      background: var(--color-fond); rotate: 45deg;
+      border-right: 2px solid var(--color-ligne); border-bottom: 2px solid var(--color-ligne);
+    }
+  }
+  .sequence { display: flex; flex-direction: column; justify-content: flex-end; max-height: 100%; }
+
+  .avatar {
+    position: absolute; left: var(--space-2); bottom: calc(var(--space-2) + env(safe-area-inset-bottom));
+    width: var(--avatar); aspect-ratio: 1;
+    & canvas { width: 100%; height: 100%; }
+  }
+}
+
+@layer components {
+  .menu-bouton {
+    position: absolute; z-index: 2; top: calc(var(--space-3) + env(safe-area-inset-top)); right: var(--space-3);
+    display: grid; place-items: center; min-width: var(--tap); height: var(--tap); padding: 0 var(--space-2);
+    border: 0; border-radius: var(--radius); background: none; color: var(--color-gris); cursor: pointer;
+    & .icone { width: 1.75rem; height: 1.75rem; }
+    &:hover { color: var(--color-encre); }
+  }
+  .menu-lien { font-size: var(--step--1); font-weight: 700; text-decoration: none; }
+  .menu {
+    inset: auto; top: calc(var(--space-6) + env(safe-area-inset-top));
+    right: max(var(--space-4), (100vw - var(--cadre)) / 2 + var(--space-4));
+    min-width: 14rem; padding: var(--space-2); border: 2px solid var(--color-ligne); border-radius: var(--radius);
+    background: var(--color-fond); box-shadow: 0 var(--tranche) 0 var(--color-ligne);
+    & button {
+      display: block; width: 100%; min-height: var(--tap); padding: var(--space-2) var(--space-3);
+      border: 0; border-radius: calc(var(--radius) - 0.25rem); background: none; text-align: left;
+      font-weight: 700; cursor: pointer;
+      &:hover { background: var(--color-voile); }
+    }
+    & .menu-danger { color: var(--color-tartan-fonce); }
+  }
+
+  /* ——— la bulle ——— */
+  .bulle {
+    position: relative; overflow-y: auto; overscroll-behavior: contain;
+    padding: var(--space-4) var(--space-5); border: 2px solid var(--color-ligne); border-radius: var(--radius-l);
+    background: var(--color-fond); box-shadow: 0 var(--tranche) 0 var(--color-ligne);
+    font-size: var(--step-2); font-weight: 800; line-height: 1.3;
+    animation: apparait 0.22s var(--rebond);
+  }
+  .bulle-texte { text-wrap: pretty; }
+  .bulle.is-typing .reste { visibility: hidden; }
+  .bulle-suite {
+    display: none; gap: var(--space-3); margin-top: var(--space-4);
+    font-size: var(--step-0); font-weight: 600; line-height: 1.4;
+  }
+  .bulle.is-done .bulle-suite { display: grid; animation: monte 0.25s var(--ease); }
+  .bulle:has(.bulle-suivant) { padding-right: calc(var(--tap) + var(--space-2)); }
+  .bulle-suivant {
+    position: absolute; right: var(--space-1); bottom: var(--space-1);
+    display: grid; place-items: center;
+    width: var(--tap); height: var(--tap); border: 0; background: none; color: var(--color-piste); cursor: pointer;
+    visibility: hidden;
+    & .icone { width: 1.5rem; height: 1.5rem; }
+  }
+  .bulle.is-done .bulle-suivant { visibility: visible; animation: saute 0.9s var(--ease) infinite; }
+
+  /* Coach écrit… : remplace la scène pendant une requête. */
+  .bulle-attente {
+    display: none; position: absolute; z-index: 1; left: var(--space-4);
+    bottom: calc(var(--avatar) * 0.95 + env(safe-area-inset-bottom));
+    gap: var(--space-2); padding: var(--space-4) var(--space-5); overflow: visible;
+    & span {
+      width: 0.75rem; height: 0.75rem; border-radius: 50%; background: var(--color-gris);
+      animation: point 1.2s infinite ease-in-out;
+      &:nth-child(2) { animation-delay: 0.15s; }
+      &:nth-child(3) { animation-delay: 0.3s; }
+    }
+    &::after {
+      content: ""; position: absolute; left: 3.25rem; bottom: -0.7rem; width: 1.25rem; height: 1.25rem;
+      background: var(--color-fond); rotate: 45deg;
+      border-right: 2px solid var(--color-ligne); border-bottom: 2px solid var(--color-ligne);
+    }
+  }
+  body.attend .scene { display: none; }
+  body.attend .bulle-attente { display: flex; }
+
+  /* ——— temps disponible ——— */
+  .duree { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--space-3); }
+  .btn-rond { width: 3.25rem; padding: 0; border-radius: 50%; font-size: var(--step-3); line-height: 1; }
+  .duree-valeur {
+    display: flex; align-items: baseline; justify-content: center; gap: var(--space-1);
+    font-size: var(--step-3); font-weight: 900; font-variant-numeric: tabular-nums;
+    & input {
+      width: 2.2ch; padding: 0; border: 0; border-bottom: 3px solid var(--color-piste-clair); background: none;
+      font-size: var(--step-3); font-weight: 900; text-align: center;
+      &:focus { outline: none; border-bottom-color: var(--color-piste); }
+    }
+    & .duree-h { width: 1.2ch; }
+    & span { color: var(--color-gris); font-size: var(--step-2); }
+  }
+
+  /* ——— énergie : de « En pétard » en haut à « Grosse flemme » en bas ——— */
+  .energies { display: grid; gap: var(--space-3); }
+  .btn-energie { justify-content: flex-start; }
+  .energie-n {
+    display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%;
+    background: rgb(255 255 255 / 0.25); font-weight: 900;
+  }
+  .energie-5 { --fond: var(--color-tartan); --ombre: var(--color-tartan-fonce); }
+  .energie-4 { --fond: var(--color-chrono); --ombre: var(--color-chrono-fonce); --texte: var(--color-encre); }
+  .energie-3 { --fond: var(--color-gazon); --ombre: var(--color-gazon-fonce); }
+  .energie-2 { --fond: var(--color-lagon); --ombre: var(--color-lagon-fonce); }
+  .energie-1 { --fond: var(--color-ardoise); --ombre: var(--color-ardoise-fonce); }
+
+  /* ——— séances : la couleur dit l'intensité ——— */
+  .carte-footing, .carte-recuperation, .carte-sortie_longue { --intensite: var(--color-gazon); }
+  .carte-progressif { --intensite: var(--color-chrono-fonce); }
+  .carte-seuil, .carte-fractionne, .carte-cotes { --intensite: var(--color-tartan); }
+
+  .cartes { display: grid; gap: var(--space-3); }
+  .carte {
+    display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--space-1) var(--space-3);
+    padding: var(--space-3) var(--space-4); border: 2px solid var(--color-ligne); border-radius: var(--radius);
+    background: var(--color-fond); box-shadow: 0 var(--tranche) 0 var(--color-ligne);
+    text-align: left; cursor: pointer; transition: translate 0.08s, box-shadow 0.08s, border-color 0.15s;
+    &:hover, &.is-choisie { border-color: var(--color-piste); }
+    &:active { translate: 0 var(--tranche); box-shadow: none; }
+  }
+  .carte-icone {
+    grid-row: span 2; display: grid; place-items: center; width: 2.75rem; height: 2.75rem;
+    border-radius: 0.75rem; background: var(--intensite); color: var(--color-fond);
+    & .icone { width: 1.5rem; height: 1.5rem; }
+  }
+  .carte-titre { font-size: var(--step-1); font-weight: 800; line-height: 1.2; }
+  .carte-duree { font-weight: 800; color: var(--color-gris); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .carte-pourquoi { grid-column: 2 / -1; color: var(--color-gris); font-size: var(--step--1); line-height: 1.35; }
+
+  .etapes { display: grid; gap: var(--space-2); list-style: none; }
+  .etape {
+    padding: var(--space-3) var(--space-4); border-left: 6px solid var(--intensite);
+    border-radius: 0.75rem; background: var(--color-voile);
+  }
+  .etape:first-child, .etape:last-child { border-left-color: var(--color-gazon); } /* échauffement, retour au calme */
+  .etape-tete { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
+  .etape-nom { font-weight: 800; }
+  .etape-detail { font-variant-numeric: tabular-nums; }
+  .badge-reps {
+    display: inline-flex; align-items: center; gap: var(--space-1); padding: 0.125rem var(--space-2);
+    border-radius: 999px; background: var(--color-chrono); color: var(--color-encre); font-weight: 900;
+    font-variant-numeric: tabular-nums; white-space: nowrap;
+    & .icone { width: 1rem; height: 1rem; }
+  }
+}
+
+@keyframes apparait { from { opacity: 0; scale: 0.92; translate: 0 0.5rem; } }
+@keyframes monte { from { opacity: 0; translate: 0 0.5rem; } }
+@keyframes saute { 50% { translate: 0 0.2rem; } }
+@keyframes point { 0%, 60%, 100% { translate: 0 0; opacity: 0.5; } 30% { translate: 0 -0.35rem; opacity: 1; } }

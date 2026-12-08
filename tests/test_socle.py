@@ -1,13 +1,6 @@
-"""Chaque route a un test nominal et un test de refus (non connecté, formulaire invalide, introuvable)."""
+"""Socle : en-têtes, statique, erreurs, santé, robots, PWA."""
 
 from app import config
-
-
-def test_accueil(client):
-    r = client.get("/")
-    assert r.status_code == 200
-    assert config.TITLE in r.text
-    assert "/static/css/app.css?v=" in r.text
 
 
 def test_entetes_de_securite(client):

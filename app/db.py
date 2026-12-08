@@ -17,6 +17,101 @@ CREATE TABLE IF NOT EXISTS attempt (
     at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS attempt_ip ON attempt(ip, at);
+
+-- Un athlète = un compte Strava. plan/plan_jusqu_au préparent l'abonnement (app/quota.py).
+CREATE TABLE IF NOT EXISTS athlete (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    strava_id     INTEGER NOT NULL UNIQUE,
+    prenom        TEXT NOT NULL DEFAULT '',
+    access_token  TEXT NOT NULL,
+    refresh_token TEXT NOT NULL,
+    expires_at    INTEGER NOT NULL,
+    scope         TEXT NOT NULL DEFAULT '',
+    objectifs     TEXT,
+    plan          TEXT NOT NULL DEFAULT 'gratuit',
+    plan_jusqu_au TEXT,
+    scan_page     INTEGER NOT NULL DEFAULT 1,
+    scan_fini     INTEGER NOT NULL DEFAULT 0,
+    created_at    TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- Copie des courses lues sur Strava. streams_json : flux brut, gardé pour relancer le découpage,
+-- jamais envoyé au modèle. NULL pour les anciennes sorties lues seulement pour leurs records.
+CREATE TABLE IF NOT EXISTS activity (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    athlete_id   INTEGER NOT NULL REFERENCES athlete(id) ON DELETE CASCADE,
+    strava_id    INTEGER NOT NULL UNIQUE,
+    date_locale  TEXT NOT NULL,
+    nom          TEXT NOT NULL DEFAULT '',
+    sport_type   TEXT NOT NULL,
+    workout_type INTEGER,
+    distance_m   REAL NOT NULL,
+    duree_s      INTEGER NOT NULL,
+    vitesse_moy  REAL,
+    vitesse_max  REAL,
+    fc_moy       REAL,
+    fc_max       REAL,
+    d_plus       REAL,
+    laps_json    TEXT,
+    streams_json TEXT,
+    created_at   TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS activity_athlete_date ON activity(athlete_id, date_locale);
+
+-- Découpage d'une séance (app/blocs.py) : nature lent / rapide / arret ; source tours (montre) ou flux.
+CREATE TABLE IF NOT EXISTS bloc (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    activity_id INTEGER NOT NULL REFERENCES activity(id) ON DELETE CASCADE,
+    position    INTEGER NOT NULL,
+    debut_s     INTEGER NOT NULL,
+    duree_s     INTEGER NOT NULL,
+    distance_m  REAL NOT NULL,
+    vitesse_moy REAL NOT NULL,
+    fc_moy      REAL,
+    nature      TEXT NOT NULL,
+    source      TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS bloc_activity ON bloc(activity_id, position);
+
+-- Record actuel par distance : le dernier best_effort marqué pr_rank = 1 par Strava.
+CREATE TABLE IF NOT EXISTS record (
+    athlete_id  INTEGER NOT NULL REFERENCES athlete(id) ON DELETE CASCADE,
+    distance    TEXT NOT NULL,
+    distance_m  REAL NOT NULL,
+    temps_s     INTEGER NOT NULL,
+    activity_id INTEGER REFERENCES activity(id) ON DELETE SET NULL,
+    date        TEXT NOT NULL,
+    source      TEXT NOT NULL DEFAULT 'strava',
+    PRIMARY KEY (athlete_id, distance)
+);
+
+-- Une ouverture de l'appli = une demande. Le quota compte les demandes « ok » de la semaine.
+CREATE TABLE IF NOT EXISTS demande (
+    id              INTEGER PRIMARY KEY AUTOINCREMENT,
+    athlete_id      INTEGER NOT NULL REFERENCES athlete(id) ON DELETE CASCADE,
+    minutes         INTEGER NOT NULL,
+    energie         INTEGER NOT NULL,
+    phrase_contexte TEXT,
+    phrase_logique  TEXT,
+    modele          TEXT,
+    duree_ms        INTEGER,
+    statut          TEXT NOT NULL DEFAULT 'en_cours',
+    contexte_texte  TEXT,
+    created_at      TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS demande_athlete ON demande(athlete_id, created_at);
+
+CREATE TABLE IF NOT EXISTS seance_proposee (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    demande_id  INTEGER NOT NULL REFERENCES demande(id) ON DELETE CASCADE,
+    position    INTEGER NOT NULL,
+    titre       TEXT NOT NULL,
+    type        TEXT NOT NULL,
+    duree_min   INTEGER NOT NULL,
+    pourquoi    TEXT NOT NULL,
+    etapes_json TEXT NOT NULL,
+    choisie     INTEGER NOT NULL DEFAULT 0
+);
 """
 
 

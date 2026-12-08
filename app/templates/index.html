@@ -1,6 +1,26 @@
 {% extends "base.html" %}
+{% from "macros.html" import bulle, icone %}
+{% block vendor %}<script src="{{ static('vendor/rive/rive.js') }}" defer></script>{% endblock %}
 {% block body %}
-<main class="page center">
-  <h1>{{ config.TITLE }}</h1>
-</main>
+<div class="ecran">
+  {% if athlete %}
+  <button class="menu-bouton" type="button" popovertarget="menu" aria-label="Menu">{{ icone("menu") }}</button>
+  <nav id="menu" class="menu" popover>
+    <button type="button" hx-get="/partials/question" hx-target="#scene" popovertarget="menu" popovertargetaction="hide">Recommencer</button>
+    <button type="button" hx-get="/partials/objectifs" hx-target="#scene" popovertarget="menu" popovertargetaction="hide">Modifier mes objectifs</button>
+    <button type="button" hx-get="/partials/mentions" hx-target="#scene" popovertarget="menu" popovertargetaction="hide">Mentions légales</button>
+    <button type="button" class="menu-danger" hx-get="/partials/deconnexion" hx-target="#scene" popovertarget="menu" popovertargetaction="hide">Déconnecter Strava</button>
+  </nav>
+  {% else %}
+  <a class="menu-bouton menu-lien" href="/mentions">Mentions légales</a>
+  {% endif %}
+
+  <main id="scene" class="scene">{% include "partials/_" ~ sequence ~ ".html" %}</main>
+
+  <div id="attente" class="bulle bulle-attente" role="status" aria-label="Coach écrit">
+    <span></span><span></span><span></span>
+  </div>
+
+  {% include "partials/_avatar.html" %}
+</div>
 {% endblock %}

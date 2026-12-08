@@ -5,14 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>{% block title %}{{ config.TITLE }}{% endblock %}</title>
   <meta name="description" content="{% block description %}{{ config.TITLE }}{% endblock %}">
-  <meta name="theme-color" content="#fbfbf9">
+  <meta name="theme-color" content="#1f6bff">
   {# HTMX sous CSP stricte : pas d'évaluation, pas de style injecté #}
   <meta name="htmx-config" content='{"allowEval":false,"includeIndicatorStyles":false,"selfRequestsOnly":true}'>
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="{{ static('icons/icon.svg') }}" type="image/svg+xml">
   <link rel="apple-touch-icon" href="{{ static('icons/apple-touch-icon.png') }}">
-  <link rel="preload" href="{{ static('fonts/inter.woff2') }}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/static/fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>  {# même URL que app.css #}
   <link rel="stylesheet" href="{{ static('css/app.css') }}">
+  <link rel="stylesheet" href="{{ static('css/coach.css') }}">
   <script src="{{ static('vendor/htmx.min.js') }}" defer></script>
   {% block vendor %}{% endblock %}  {# libs d'une page (îlots), avant app.js et Alpine #}
   <script src="{{ static('js/app.js') }}" defer></script>  {# avant Alpine : déclare les composants #}

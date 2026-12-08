@@ -1,9 +1,16 @@
 {% extends "base.html" %}
+{% from "macros.html" import bulle %}
 {% block title %}{{ "Introuvable" if code == 404 else "Erreur" }} — {{ config.TITLE }}{% endblock %}
+{% block vendor %}<script src="{{ static('vendor/rive/rive.js') }}" defer></script>{% endblock %}
 {% block body %}
-<main class="page center stack-s">
-  <p class="muted tabular">{{ code }}</p>
-  <h1>{{ "Rien ici." if code == 404 else "Une erreur est survenue." }}</h1>
-  <p><a href="/">Retour à l'accueil</a></p>
-</main>
+<div class="ecran">
+  <main class="scene">
+    <div class="sequence" x-data="sequence">
+      {% call bulle("Rien ici. Tu t'es perdu en route." if code == 404 else "Ça a coincé de mon côté. Repars du début, ça va passer.") %}
+      <a class="btn" href="/">Revenir au début</a>
+      {% endcall %}
+    </div>
+  </main>
+  {% include "partials/_avatar.html" %}
+</div>
 {% endblock %}

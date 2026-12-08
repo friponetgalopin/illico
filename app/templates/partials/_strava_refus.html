@@ -1,0 +1,13 @@
+{% from "macros.html" import bulle %}
+<div class="sequence" x-data="sequence">
+  {% if case %}
+  {{ bulle("Sans tes activités, je n'ai rien à lire.", suivant=True) }}
+  {% call bulle("Sur Strava, laisse cochée la case qui donne accès à tes activités.") %}
+  <a class="btn btn-strava" href="/strava/connexion">Reconnecter Strava</a>
+  {% endcall %}
+  {% else %}
+  {% call bulle("La connexion à Strava n'est pas allée au bout. On recommence ?") %}
+  <a class="btn btn-strava" href="/strava/connexion">Se connecter avec Strava</a>
+  {% endcall %}
+  {% endif %}
+</div>

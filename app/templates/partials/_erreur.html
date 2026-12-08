@@ -1,0 +1,14 @@
+{% from "macros.html" import bulle %}
+<div class="sequence" x-data="sequence">
+  {% call bulle(message) %}
+  {% if action == "demande" %}
+  <form hx-post="/demande" hx-target="#scene">
+    <input type="hidden" name="minutes" value="{{ minutes }}">
+    <input type="hidden" name="energie" value="{{ energie }}">
+    <button class="btn" type="submit">Réessayer</button>
+  </form>
+  {% else %}
+  <a class="btn btn-strava" href="/strava/connexion">Réessayer la connexion</a>
+  {% endif %}
+  {% endcall %}
+</div>

@@ -1,0 +1,29 @@
+{% from "macros.html" import bulle %}
+<form class="sequence" x-data="sequence" hx-post="/demande" hx-target="#scene">
+  {% if note %}{{ bulle(note, suivant=True) }}{% endif %}
+  {% call bulle("Combien de temps devant toi ?") %}
+  <div class="duree" x-data="duree" data-minutes="{{ minutes }}">
+    <button type="button" class="btn btn-rond" x-on:click="moins" aria-label="Retirer 10 minutes">−</button>
+    <div class="duree-valeur">
+      <input class="duree-h" inputmode="numeric" maxlength="1" aria-label="Heures"
+             x-bind:value="h" x-on:change="majH" x-on:focus="selectionner" x-on:keydown.enter.prevent="valider">
+      <span aria-hidden="true">h</span>
+      <input class="duree-m" inputmode="numeric" maxlength="2" aria-label="Minutes"
+             x-bind:value="m" x-on:change="majM" x-on:focus="selectionner" x-on:keydown.enter.prevent="valider">
+    </div>
+    <button type="button" class="btn btn-rond" x-on:click="plus" aria-label="Ajouter 10 minutes">+</button>
+    <input type="hidden" name="minutes" x-bind:value="minutes" value="{{ minutes }}">
+  </div>
+  <button type="button" class="btn" x-on:click="suivante">Continuer</button>
+  {% endcall %}
+  {% call bulle("Et côté énergie ?") %}
+  <div class="energies">
+    {% for n in [5, 4, 3, 2, 1] %}
+    <button class="btn btn-energie energie-{{ n }}" type="submit" name="energie" value="{{ n }}">
+      <span class="energie-n" aria-hidden="true">{{ n }}</span>{{ energies[n] }}
+    </button>
+    {% endfor %}
+  </div>
+  <button type="button" class="btn btn-secondaire" x-on:click="precedente">Changer le temps</button>
+  {% endcall %}
+</form>

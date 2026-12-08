@@ -1,17 +1,33 @@
-{# Macros réutilisées ≥ 3 fois. Importer : {% from "macros.html" import field, button %} #}
+{# Macros réutilisées ≥ 3 fois. Importer : {% from "macros.html" import bulle, icone %} #}
 
-{% macro field(name, label, value="", type="text", error=None, required=False, hint=None) -%}
-<label class="field{% if error %} has-error{% endif %}">
-  <span class="field-label">{{ label }}{% if required %} <span aria-hidden="true">*</span>{% endif %}</span>
-  <input name="{{ name }}" type="{{ type }}" value="{{ value }}"{% if required %} required{% endif %}
-         {% if error %}aria-invalid="true" aria-describedby="{{ name }}-error"{% endif %}>
-  {% if hint and not error %}<span class="field-hint">{{ hint }}</span>{% endif %}
-  {% if error %}<span class="field-error" id="{{ name }}-error">{{ error }}</span>{% endif %}
-</label>
+{# Une bulle de Coach : le texte s'écrit lettre par lettre (composant « sequence » de app.js), puis la suite
+   (boutons, formulaire, cartes) apparaît. suivant=True : une flèche mène à la bulle d'après. #}
+{% macro bulle(texte, suivant=False) -%}
+{% set texte = texte|insecable %}
+<div class="bulle" x-on:click="avancer">
+  <p class="bulle-texte" data-texte="{{ texte }}">
+    <span class="visually-hidden">{{ texte }}</span><span class="tape" aria-hidden="true"></span><span class="reste" aria-hidden="true">{{ texte }}</span>
+  </p>
+  {% if caller is defined %}<div class="bulle-suite">{{ caller() }}</div>{% endif %}
+  {% if suivant %}
+  <button type="button" class="bulle-suivant" aria-label="Suite" x-on:click.stop="suivante">{{ icone("suivant") }}</button>
+  {% endif %}
+</div>
 {%- endmacro %}
 
-{% macro button(label, kind="primary", type="submit") -%}
-<button class="btn btn-{{ kind }}" type="{{ type }}">
-  <span>{{ label }}</span><span class="htmx-indicator spinner" aria-hidden="true"></span>
-</button>
+{% macro icone(nom) -%}
+<svg class="icone icone-{{ nom }}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor"
+     stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+{%- if nom == "footing" %}<path d="M2 14c3.3-6 6.7-6 10 0s6.7 6 10 0"/>
+{%- elif nom == "fractionne" %}<path d="M4 19v-6M9 19V5M14 19v-6M19 19V5"/>
+{%- elif nom == "seuil" %}<path d="M2 19h4V8h12v11h4"/>
+{%- elif nom == "sortie_longue" %}<path d="M6 21c0-5 12-3 12-9S8 7 8 3"/><circle cx="8" cy="3" r="0.5"/>
+{%- elif nom == "cotes" %}<path d="M2 20 9 8l4 6 3-4 6 10Z"/>
+{%- elif nom == "recuperation" %}<path d="M5 19C5 10 10 5 20 4c0 10-5 15-14 15M5 19l8-8"/>
+{%- elif nom == "progressif" %}<path d="M3 20 9 15l4 1 8-11M15 5h6v6"/>
+{%- elif nom == "boucle" %}<path d="m17 2 4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4m18 0v2a3 3 0 0 1-3 3H3"/>
+{%- elif nom == "menu" %}<path d="M4 7h16M4 12h16M4 17h16"/>
+{%- elif nom == "suivant" %}<path d="M5 8h14l-7 9Z" fill="currentColor"/>
+{%- endif %}
+</svg>
 {%- endmacro %}

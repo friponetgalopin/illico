@@ -10,3 +10,8 @@ public = false                 # données personnelles (séances, santé) : pas 
 # name = "rappel"                     # [a-z0-9-]
 # on = "Mon..Fri *-*-* 11:30:00"      # syntaxe OnCalendar de systemd, fuseau Europe/Paris
 # run = "notify first"                # → uv run onetapcoach notify first
+
+[[timer]]
+name = "records"                     # remonte l'historique Strava pour trouver les records (app/sync.py)
+on = "*-*-* *:00/15:00"
+run = "records"

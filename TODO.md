@@ -12,13 +12,21 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
 
 - [ ] [S] Remplir PITCH.md (initialisation faite)
 - [x] [S] Verrou par code d'accès
-- [ ] [M] Schéma de base : athlète, activités, blocs, demandes, séances proposées, quota
-- [ ] [L] Contexte d'entraînement : PR, 10 dernières séances, découpage en blocs du flux de vitesse
-- [ ] [M] Faux Strava (mêmes formats que l'API) + doc docs/STRAVA.md
-- [ ] [M] Agent OpenRouter : sortie au format imposé (JSON schema), contexte + 3 séances
-- [ ] [L] Écran dialogue : avatar Rive, bulle qui s'écrit, formulaires dans les bulles
-- [ ] [S] Plan de design (couleurs, polices, mise en page) et écran de référence
+- [x] [M] Schéma de base : athlète, activités, blocs, records, demandes, séances proposées, quota préparé
+- [x] [L] Contexte d'entraînement : PR, 10 dernières séances, découpage en blocs du flux de vitesse
+- [x] [M] Faux Strava (mêmes formats que l'API) + doc docs/STRAVA.md
+- [x] [M] Agent OpenRouter : sortie au format imposé (JSON schema), contexte + 3 séances
+- [x] [L] Écran dialogue : avatar Rive, bulle qui s'écrit, formulaires dans les bulles
+- [ ] [XS] Poser ONETAPCOACH_OPENROUTER_KEY dans /home/onetapcoach/env sur le VPS (sans elle, Coach répond par une erreur)
+- [ ] [S] Brancher le vrai Strava (docs/STRAVA.md) et vérifier les formats réels contre le faux
+- [ ] [XS] Vérifier l'adresse de l'hébergeur dans les mentions légales
 
 ## Améliorations
+
+- [ ] [S] Corriger un record à la main en attendant la fin du parcours de l'historique (proposé, pas fait)
+- [ ] [S] Vérifier que duree_min = somme des étapes (le modèle se trompe parfois : 85 min annoncées pour 65)
+- [ ] [S] Bouton officiel « Connect with Strava » et mention « Powered by Strava » (exigés avant la revue Strava)
+- [ ] [M] Écran « quota atteint » et abonnement (app/quota.py prêt, ACTIF = False)
+- [ ] [S] Découpage par paliers pour les sorties progressives, si elles sont mal décrites au modèle
 
 ## Pistes long terme

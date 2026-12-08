@@ -2,7 +2,144 @@
 // Build CSP d'Alpine : les attributs x-* ne contiennent que des noms de propriétés ou de méthodes ;
 // toute logique vit ici, dans des composants nommés (Alpine.data). Pas de hx-on, pas de onclick.
 
+// ——— Dialogue avec Coach ———
+// Une séquence = des bulles montrées une par une. Le texte s'écrit lettre par lettre (le reste est déjà en place,
+// invisible, pour que la bulle ne change pas de taille), puis la suite apparaît : flèche, boutons, formulaire.
+
+const VITESSE_MS = 28; // un caractère toutes les 28 ms, ~35 par seconde
+const mouvementReduit = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+let coachParle = false; // lu par l'avatar à son chargement, s'il arrive en pleine phrase
+const parler = (oui) => {
+  coachParle = oui;
+  window.dispatchEvent(new CustomEvent("coach:parle", { detail: oui }));
+};
+
+function finirBulle(bulle) {
+  clearInterval(bulle._minuteur);
+  const p = bulle.querySelector(".bulle-texte");
+  p.querySelector(".tape").textContent = p.dataset.texte;
+  p.querySelector(".reste").textContent = "";
+  bulle.classList.remove("is-typing");
+  bulle.classList.add("is-done");
+  parler(false);
+  // data-focus : le champ à remplir tout de suite (code d'accès) ; sinon la flèche ou le premier bouton.
+  const cible = bulle.querySelector(".bulle-suite [data-focus], .bulle-suivant, .bulle-suite .btn");
+  if (cible) cible.focus({ preventScroll: true });
+}
+
+function ecrireBulle(bulle) {
+  const p = bulle.querySelector(".bulle-texte");
+  const texte = p.dataset.texte;
+  clearInterval(bulle._minuteur);
+  if (mouvementReduit()) return finirBulle(bulle);
+  let n = 0;
+  bulle.classList.add("is-typing");
+  bulle.classList.remove("is-done");
+  parler(true);
+  bulle._minuteur = setInterval(() => {
+    n += 1;
+    p.querySelector(".tape").textContent = texte.slice(0, n);
+    p.querySelector(".reste").textContent = texte.slice(n);
+    if (n >= texte.length) finirBulle(bulle);
+  }, VITESSE_MS);
+}
+
+// Pendant une requête HTMX, la scène laisse la place à la bulle « Coach écrit… ».
+document.addEventListener("htmx:beforeRequest", () => document.body.classList.add("attend"));
+document.addEventListener("htmx:afterRequest", () => document.body.classList.remove("attend"));
+
 document.addEventListener("alpine:init", () => {
+  Alpine.data("sequence", () => ({
+    index: 0,
+    init() {
+      this.bulles = Array.from(this.$el.querySelectorAll(".bulle"));
+      this.montrer(0);
+    },
+    montrer(i) {
+      this.index = i;
+      this.bulles.forEach((b, k) => {
+        b.hidden = k !== i;
+      });
+      ecrireBulle(this.bulles[i]);
+    },
+    // Clic dans la bulle : termine le texte, ou passe à la suivante s'il y a une flèche.
+    avancer(event) {
+      const bulle = this.bulles[this.index];
+      if (bulle.classList.contains("is-typing")) return finirBulle(bulle);
+      if (event.target.closest("button, a, input, textarea, label")) return;
+      if (bulle.querySelector(".bulle-suivant")) this.suivante();
+    },
+    suivante() {
+      if (this.index < this.bulles.length - 1) this.montrer(this.index + 1);
+    },
+    precedente() {
+      if (this.index > 0) this.montrer(this.index - 1);
+    },
+  }));
+
+  // Temps disponible : ± 10 min, ou saisie directe des heures et des minutes. Bornes identiques au serveur.
+  Alpine.data("duree", () => ({
+    minutes: 60,
+    init() {
+      this.minutes = parseInt(this.$el.dataset.minutes, 10) || 60;
+    },
+    borner(m) {
+      return Math.min(300, Math.max(10, m));
+    },
+    get h() {
+      return String(Math.floor(this.minutes / 60));
+    },
+    get m() {
+      return String(this.minutes % 60).padStart(2, "0");
+    },
+    plus() {
+      this.minutes = this.borner(this.minutes + 10);
+    },
+    moins() {
+      this.minutes = this.borner(this.minutes - 10);
+    },
+    majH(event) {
+      const h = parseInt(event.target.value, 10);
+      if (!Number.isNaN(h)) this.minutes = this.borner(h * 60 + (this.minutes % 60));
+      event.target.value = this.h;
+    },
+    majM(event) {
+      const m = parseInt(event.target.value, 10);
+      if (!Number.isNaN(m)) this.minutes = this.borner(Math.floor(this.minutes / 60) * 60 + Math.min(59, m));
+      event.target.value = this.m;
+    },
+    selectionner(event) {
+      event.target.select();
+    },
+    valider(event) {
+      event.target.blur();
+    },
+  }));
+
+  // Avatar Rive : la variable IsTalking du view model bascule entre les boucles « idle » et « talking ».
+  Alpine.data("avatar", () => ({
+    init() {
+      if (!window.rive) return;
+      rive.RuntimeLoader.setWasmUrl(this.$el.dataset.wasm);
+      rive.RuntimeLoader.setWasmFallbackUrl(this.$el.dataset.wasm); // jamais le CDN par défaut
+      const anim = new rive.Rive({
+        src: this.$el.dataset.src,
+        canvas: this.$refs.toile,
+        stateMachine: "State Machine 1",
+        autoplay: !mouvementReduit(),
+        autoBind: true,
+        onLoad: () => {
+          anim.resizeDrawingSurfaceToCanvas();
+          const parle = anim.viewModelInstance?.boolean("IsTalking");
+          if (parle) parle.value = coachParle;
+          window.addEventListener("coach:parle", (e) => {
+            if (parle) parle.value = e.detail;
+          });
+        },
+      });
+    },
+  }));
+
   // Toast : window.dispatchEvent(new CustomEvent("toast", { detail: "Enregistré" }))
   Alpine.data("toast", () => ({
     visible: false,

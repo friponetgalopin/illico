@@ -11,14 +11,14 @@ from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app import acces, config, db
-from app.routes import code, public
+from app.routes import coach, code, strava
 from app.web import STATIC, is_htmx, render
 
 # Tout est servi par l'application elle-même : aucun CDN, aucun script ni style inline.
 CSP = "; ".join(
     [
         "default-src 'self'",
-        "script-src 'self'",
+        "script-src 'self' 'wasm-unsafe-eval'",  # lecteur Rive (WebAssembly), seule exception
         "style-src 'self'",
         "img-src 'self' data: blob:",
         "font-src 'self'",
@@ -42,7 +42,8 @@ async def lifespan(_app: FastAPI):
 app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 app.include_router(code.router)
-app.include_router(public.router)
+app.include_router(coach.router)
+app.include_router(strava.router)
 
 
 @app.middleware("http")
@@ -134,8 +135,8 @@ def manifest():
         "start_url": "/",
         "scope": "/",
         "display": "standalone",
-        "background_color": "#fbfbf9",
-        "theme_color": "#fbfbf9",
+        "background_color": "#ffffff",
+        "theme_color": "#1f6bff",
         "icons": icons,
     }
     return JSONResponse(data, media_type="application/manifest+json")

@@ -38,7 +38,16 @@ def date_fr(value: date | datetime | str) -> str:
     return f"{JOURS[d.weekday()].capitalize()} {d.day} {MOIS[d.month - 1]}"
 
 
+def insecable(texte: str) -> str:
+    """Typographie française : pas de « ? » ni de « : » seul en début de ligne."""
+    for avant, apres in ((" ?", "\u00a0?"), (" !", "\u00a0!"), (" :", "\u00a0:"), (" ;", "\u00a0;"),
+                         ("« ", "«\u00a0"), (" »", "\u00a0»")):  # fmt: skip
+        texte = texte.replace(avant, apres)
+    return texte
+
+
 templates.env.globals.update(static=static, config=config)
+templates.env.filters["insecable"] = insecable
 templates.env.filters["date_fr"] = date_fr
 
 

@@ -1,0 +1,13 @@
+{% from "macros.html" import bulle %}
+<form class="sequence" x-data="sequence" hx-post="/objectifs" hx-target="#scene">
+  {% if premiere and athlete and athlete.prenom and not erreur %}{{ bulle("Salut " ~ athlete.prenom ~ ".", suivant=True) }}{% endif %}
+  {% call bulle(erreur or ("Avant tout : tu cours pour quoi ?" if premiere else "Tes objectifs. Change ce qui a bougé.")) %}
+  <label class="champ">
+    <span class="visually-hidden">Tes objectifs</span>
+    <textarea name="texte" rows="4" maxlength="1000"
+              placeholder="Un semi sous 1:30 en avril, quatre sorties par semaine.">{{ texte or (athlete.objectifs if athlete else "") or "" }}</textarea>
+  </label>
+  <button class="btn" type="submit">Enregistrer</button>
+  {% if not premiere %}<button class="btn btn-secondaire" type="button" hx-get="/partials/question" hx-target="#scene">Annuler</button>{% endif %}
+  {% endcall %}
+</form>

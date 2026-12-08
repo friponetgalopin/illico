@@ -1,0 +1,7 @@
+{% from "macros.html" import bulle %}
+<div class="sequence" x-data="sequence">
+  {% call bulle("Je coupe l'accès à Strava et j'efface tes sorties, tes records et tes objectifs. Sûr ?") %}
+  <button class="btn btn-danger" type="button" hx-post="/deconnexion">Effacer mes données</button>
+  <button class="btn btn-secondaire" type="button" hx-get="/partials/question" hx-target="#scene">Annuler</button>
+  {% endcall %}
+</div>
