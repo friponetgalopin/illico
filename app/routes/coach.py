@@ -167,8 +167,7 @@ def propositions(request: Request, demande_id: int, conn=Depends(db.get_db)):
     return _propositions(request, conn, _exiger(request, conn), demande_id, retour=True)
 
 
-@router.post("/seances/{seance_id}/choisir")
-def choisir(request: Request, seance_id: int, conn=Depends(db.get_db)):
+def _seance_de(request: Request, conn: sqlite3.Connection, seance_id: int) -> sqlite3.Row:
     athlete = _exiger(request, conn)
     s = conn.execute(
         """SELECT s.* FROM seance_proposee s JOIN demande d ON d.id = s.demande_id
@@ -177,9 +176,28 @@ def choisir(request: Request, seance_id: int, conn=Depends(db.get_db)):
     ).fetchone()
     if s is None:
         raise HTTPException(404, "Cette séance n'existe plus.")
+    return s
+
+
+@router.post("/seances/{seance_id}/choisir")
+def choisir(request: Request, seance_id: int, conn=Depends(db.get_db)):
+    s = _seance_de(request, conn, seance_id)
     with db.transaction(conn):
         conn.execute("UPDATE seance_proposee SET choisie = (id = ?) WHERE demande_id = ?", (s["id"], s["demande_id"]))
     return scene(request, "seance", conn, seance=s, etapes=json.loads(s["etapes_json"]))
+
+
+@router.post("/seances/{seance_id}/partir")
+def partir(request: Request, seance_id: int, conn=Depends(db.get_db)):
+    """Retient la séance que le coureur part faire ; la demande suivante la compare à ce que Strava a reçu."""
+    s = _seance_de(request, conn, seance_id)
+    with db.transaction(conn):
+        conn.execute(
+            """UPDATE seance_proposee SET choisie = (id = :id),
+               partie_at = CASE WHEN id = :id THEN datetime('now') END WHERE demande_id = :demande""",
+            {"id": s["id"], "demande": s["demande_id"]},
+        )
+    return scene(request, "partie", conn, seance=s)
 
 
 @router.get("/partials/mentions")

@@ -6,13 +6,15 @@
 <div class="ecran">
   <p class="marque">{{ config.TITLE }}</p>
   <p class="paysage" role="alert">Remets ton téléphone droit, Coach parle en vertical.</p>
-  <main class="scene">
-    <div class="sequence" x-data="sequence">
-      {% call bulle("Rien ici. Tu t'es perdu en route." if code == 404 else "Ça a coincé de mon côté. Repars du début, ça va passer.") %}
-      <a class="btn" href="/">Revenir au début</a>
-      {% endcall %}
-    </div>
-  </main>
-  {% include "partials/_avatar.html" %}
+  <div class="defile">
+    <main class="scene">
+      <div class="sequence" x-data="sequence">
+        {% call bulle("Rien ici. Tu t'es perdu en route." if code == 404 else "Ça a coincé de mon côté. Repars du début, ça va passer.") %}
+        <a class="btn" href="/">Revenir au début</a>
+        {% endcall %}
+      </div>
+    </main>
+    {% include "partials/_avatar.html" %}
+  </div>
 </div>
 {% endblock %}

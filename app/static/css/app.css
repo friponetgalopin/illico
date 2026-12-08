@@ -53,7 +53,7 @@
     --tranche: 4px;            /* épaisseur du dessous des boutons et des bulles */
     --tap: 44px;
     --avatar: 9.5rem;
-    --bas-bulle: calc(var(--avatar) + var(--space-5) + var(--space-2)); /* le bas des bulles, au-dessus de la tête de Coach */
+    --entete: calc(var(--space-3) + var(--tap) + var(--space-4)); /* titre et menu, fixes en haut */
     --cadre: 26.875rem;        /* largeur d'un grand téléphone : le cadre sur ordinateur */
     --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
     --rebond: cubic-bezier(0.3, 1.5, 0.5, 1);

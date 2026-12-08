@@ -14,12 +14,20 @@
     }
   }
 
-  /* La scène tient au-dessus de l'avatar ; la bulle s'y pose en bas, sa pointe vers la tête de Coach. */
-  .scene {
-    position: absolute; z-index: 1; inset: var(--space-6) var(--space-4) var(--bas-bulle) var(--space-4);
-    margin-top: env(safe-area-inset-top); margin-bottom: env(safe-area-inset-bottom);
-    display: flex; flex-direction: column; justify-content: flex-end;
+  /* Bulle et Coach défilent ensemble, posés en bas de l'écran ; une bulle trop longue dépasse vers le haut et
+     le défilement fait sortir Coach par le bas. L'en-tête (titre, menu) reste fixe, fondu au-dessus. */
+  .defile {
+    position: absolute; inset: 0; z-index: 0; display: flex; flex-direction: column;
+    overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
+    padding: calc(env(safe-area-inset-top) + var(--entete)) var(--space-4)
+      calc(env(safe-area-inset-bottom) + var(--space-2));
   }
+  .ecran::after {
+    content: ""; position: absolute; z-index: 1; inset: 0 0 auto; pointer-events: none;
+    height: calc(env(safe-area-inset-top) + var(--entete));
+    background: linear-gradient(var(--color-fond) 55%, transparent);
+  }
+  .scene { position: relative; z-index: 1; margin-top: auto; }
   /* La pointe vers Coach : triangle isocèle à angle droit, le fond posé sur un triangle couleur du trait plus
      grand de 2 px tout autour (la bordure de la bulle). --pointe-y : le bas extérieur de la bordure ; le haut des
      triangles recouvre la bordure. */
@@ -33,10 +41,8 @@
     &::before { left: calc(3rem - 2.83px); width: 33.66px; height: 16.83px; background: var(--color-ligne); }
     &::after { left: 3rem; width: 28px; height: 14px; background: var(--color-fond); }
   }
-  .sequence { display: flex; flex-direction: column; justify-content: flex-end; max-height: 100%; }
-
   .avatar {
-    position: absolute; left: var(--space-2); bottom: calc(var(--space-2) + env(safe-area-inset-bottom));
+    flex: none; margin: var(--space-5) 0 0 calc(var(--space-2) - var(--space-4));
     width: var(--avatar); aspect-ratio: 1;
     & canvas { width: 100%; height: 100%; }
   }
@@ -82,17 +88,11 @@
 
   /* ——— la bulle ——— */
   .bulle {
-    position: relative; overflow-y: auto; overscroll-behavior: contain;
+    position: relative; scroll-margin-top: var(--entete);
     padding: var(--space-5); border: 2px solid var(--color-ligne); border-radius: var(--radius-l);
     background: var(--color-fond);
     font-size: var(--step-2); font-weight: 800; line-height: 1.3;
     animation: apparait 0.22s var(--rebond);
-  }
-  /* Les cartes dans la bulle : même marge sur les quatre côtés et des arrondis concentriques. */
-  .bulle:has(.cartes) {
-    padding: var(--space-3);
-    border-radius: calc(var(--radius) + var(--space-3));
-    & .bulle-texte { padding: var(--space-1) var(--space-2) 0; }
   }
   .bulle-texte { text-wrap: pretty; }
   .bulle.is-typing .reste { visibility: hidden; }
@@ -114,8 +114,7 @@
 
   /* Coach écrit… : remplace la scène pendant une requête. */
   .bulle-attente {
-    display: none; position: absolute; z-index: 1; left: var(--space-4);
-    bottom: calc(var(--bas-bulle) + env(safe-area-inset-bottom));
+    display: none; position: relative; z-index: 1; margin-top: auto; align-self: flex-start;
     gap: var(--space-2); padding: var(--space-4) var(--space-5); overflow: visible;
     & span {
       width: 0.75rem; height: 0.75rem; border-radius: 50%; background: var(--color-gris);

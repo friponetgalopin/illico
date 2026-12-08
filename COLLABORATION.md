@@ -17,6 +17,21 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-08 — « C'est parti », défilement bulle + Coach, fondu sous l'en-tête (Claude)
+
+- Fait : bouton « C'est parti » sous une séance → `POST /seances/{id}/partir` → colonne `seance_proposee.partie_at`
+  (UTC, migration additive ; les autres séances de la demande repassent à NULL) → bulle « {titre}, c'est noté.
+  Bonne séance, raconte-moi au retour. » (repos : « Repos noté… ») avec « Changer de séance ».
+- Fait : le contexte envoyé au modèle gagne la ligne « Dernière séance qu'il a lancée depuis l'app : « … » (type,
+  N min), lancée il y a N jours à HH:MM. » ; le prompt l'autorise à dire si elle a été faite comme prévu.
+- Fait : bulle et Coach dans un seul conteneur défilant (`.defile`, index/code/erreur). Une bulle plus haute que
+  l'écran s'affiche depuis son début ; on descend pour voir la fin et Coach. La bulle ne défile plus seule.
+  Pour revenir en arrière : annuler ce commit côté CSS/HTML (`.defile`, `--entete`) et remettre `--bas-bulle`.
+- Fait : fondu blanc → transparent sous le titre et le menu (`.ecran::after`). Même marge autour des cartes que
+  autour des boutons de la séance (suppression du cas particulier `.bulle:has(.cartes)`).
+- Décision : modèle passé à `z-ai/glm-5.4` par Eliott via `ONETAPCOACH_MODELE` sur le VPS (le code garde
+  `openai/gpt-oss-120b` par défaut).
+
 ## 2026-12-08 — Allègement des cartes, icône Coach, comparaison de modèles (Claude)
 
 - Fait : plus d'objectif sur les cartes (il reste sur l'écran de la séance) ; plus de tranche sous les bulles

@@ -17,12 +17,14 @@
   <a class="menu-bouton menu-lien" href="/mentions">Mentions légales</a>
   {% endif %}
 
-  <main id="scene" class="scene">{% include "partials/_" ~ sequence ~ ".html" %}</main>
+  <div class="defile">
+    <main id="scene" class="scene">{% include "partials/_" ~ sequence ~ ".html" %}</main>
 
-  <div id="attente" class="bulle bulle-attente" role="status" aria-label="Coach écrit">
-    <span></span><span></span><span></span>
+    <div id="attente" class="bulle bulle-attente" role="status" aria-label="Coach écrit">
+      <span></span><span></span><span></span>
+    </div>
+
+    {% include "partials/_avatar.html" %}
   </div>
-
-  {% include "partials/_avatar.html" %}
 </div>
 {% endblock %}

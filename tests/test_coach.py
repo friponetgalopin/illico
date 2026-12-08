@@ -151,6 +151,17 @@ def test_choisir_puis_changer(pret, conn, modele):
     assert pret.post("/seances/9999/choisir").status_code == 404
 
 
+def test_cest_parti_entre_dans_le_contexte(pret, conn, modele):
+    pret.post("/demande", data={"minutes": "60", "energie": "3"})
+    s = conn.execute("SELECT id, titre FROM seance_proposee WHERE position = 2").fetchone()
+    r = pret.post(f"/seances/{s['id']}/partir", headers={"HX-Request": "true"})
+    assert "est noté. Bonne séance" in r.text and "Changer de séance" in r.text
+    assert conn.execute("SELECT COUNT(partie_at), SUM(choisie) FROM seance_proposee").fetchone()[:] == (1, 1)
+    pret.post("/demande", data={"minutes": "45", "energie": "4"})
+    contexte = conn.execute("SELECT contexte_texte FROM demande ORDER BY id DESC").fetchone()[0]
+    assert f"lancée depuis l'app : « {s['titre']} »" in contexte and "lancée aujourd'hui à" in contexte
+
+
 def test_sans_athlete_refuse(client):
     r = client.post("/demande", data={"minutes": "60", "energie": "3"}, headers={"HX-Request": "true"})
     assert r.status_code == 401

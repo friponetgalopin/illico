@@ -92,6 +92,9 @@ document.addEventListener("alpine:init", () => {
         b.hidden = k !== i;
       });
       ecrireBulle(this.bulles[i]);
+      // Une bulle plus haute que l'écran se lit depuis son début ; Coach est en dessous, on y descend en défilant.
+      const defile = this.$el.closest(".defile");
+      if (defile) defile.scrollTop = 0;
     },
     // Clic dans la bulle : termine le texte, ou passe à la suivante s'il y a une flèche.
     avancer(event) {
