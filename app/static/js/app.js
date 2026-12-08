@@ -16,12 +16,24 @@ const parler = (oui) => {
 
 function finirBulle(bulle) {
   clearInterval(bulle._minuteur);
+  const avant = bulle.offsetHeight;
   const p = bulle.querySelector(".bulle-texte");
   p.querySelector(".tape").textContent = p.dataset.texte;
   p.querySelector(".reste").textContent = "";
   bulle.classList.remove("is-typing");
   bulle.classList.add("is-done");
   parler(false);
+  // La suite (boutons, formulaire, cartes) vient d'apparaître : la bulle s'agrandit en douceur pour l'accueillir.
+  const apres = bulle.offsetHeight;
+  if (apres > avant + 1 && !mouvementReduit()) {
+    bulle.animate(
+      [
+        { height: `${avant}px`, overflow: "hidden" },
+        { height: `${apres}px`, overflow: "hidden" },
+      ],
+      { duration: 380, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" },
+    );
+  }
   // data-focus : le champ à remplir tout de suite (code d'accès) ; sinon la flèche ou le premier bouton.
   const cible = bulle.querySelector(".bulle-suite [data-focus], .bulle-suivant, .bulle-suite .btn");
   if (cible) cible.focus({ preventScroll: true });

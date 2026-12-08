@@ -143,8 +143,13 @@ def _appeler(contexte: str) -> str:
         "temperature": 0.6,
         "max_tokens": 4000,
         # require_parameters : seuls les fournisseurs qui respectent le schéma ; data_collection : aucun stockage.
-        # Cerebras d'abord (≈ 1,5 s mesurée le 2026-12-08, Groq 4 à 6 s), les autres en secours.
-        "provider": {"require_parameters": True, "data_collection": "deny", "order": ["cerebras", "groq"]},
+        # Cerebras d'abord (≈ 1,5 s mesurée le 2026-12-08, Groq 4 à 6 s), puis les plus rapides (ou si MODELE change).
+        "provider": {
+            "require_parameters": True,
+            "data_collection": "deny",
+            "order": ["cerebras", "groq"],
+            "sort": "throughput",
+        },
     }
     entetes = {"Authorization": f"Bearer {config.OPENROUTER_KEY}", "X-Title": config.TITLE}
     try:

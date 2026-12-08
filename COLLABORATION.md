@@ -17,6 +17,20 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-08 — Allègement des cartes, icône Coach, comparaison de modèles (Claude)
+
+- Fait : plus d'objectif sur les cartes (il reste sur l'écran de la séance) ; plus de tranche sous les bulles
+  (la pointe passe à un trait de 2 px) ; titre à la taille du texte des bulles ; la bulle s'agrandit en douceur
+  quand sa suite apparaît (Web Animations, dans `finirBulle`) ; icônes PWA = tête de Coach rendue depuis
+  avatar.riv, sur fond blanc (icon-192/512 à 80 %, maskable à 62 %, apple-touch 180).
+- Décision : `icon.svg` contient la tête en PNG intégré (favicon). Les PNG ont été faits à part (fond blanc) :
+  ne pas relancer `uv run icons`, qui les referait sur fond transparent.
+- Mesures de modèles (même contexte, même schéma strict, 2026-12-08) : gpt-oss-120b via Cerebras ≈ 1,5 s ;
+  z-ai/glm-5.4 2 à 3,5 s, propositions plus variées et conseils plus concrets ; deepseek-v4.1-flash 4 à 19 s
+  selon le fournisseur ; minimax-m3.1-flash ≈ 3 s mais fautes (« en.power ») ; qwen4-max, kimi-k3.1-pro
+  15 à 25 s ; mistral-large-4 ne respecte pas le schéma. Changer de modèle : `ONETAPCOACH_MODELE` dans le
+  fichier env du serveur, puis redémarrer.
+
 ## 2026-12-08 — Connexion Strava depuis l'app installée sur iPhone (Claude)
 
 - Constat : dans l'app installée (iOS), le retour de Strava s'ouvre dans Safari, jamais dans l'app. Safari et

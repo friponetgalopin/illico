@@ -21,8 +21,8 @@
     display: flex; flex-direction: column; justify-content: flex-end;
   }
   /* La pointe vers Coach : triangle isocèle à angle droit, le fond posé sur un triangle couleur du trait plus
-     grand de 6 px tout autour, l'épaisseur du bas de la bulle (bordure 2 px + tranche 4 px). --pointe-y : le bas
-     extérieur de la bordure ; le haut des triangles recouvre la bordure. */
+     grand de 2 px tout autour (la bordure de la bulle). --pointe-y : le bas extérieur de la bordure ; le haut des
+     triangles recouvre la bordure. */
   .scene { --pointe-y: 100%; }
   .bulle-attente { --pointe-y: calc(100% + 2px); }
   .scene, .bulle-attente {
@@ -30,7 +30,7 @@
       content: ""; position: absolute; z-index: 1; top: calc(var(--pointe-y) - 2px);
       clip-path: polygon(0 0, 100% 0, 50% 100%);
     }
-    &::before { left: calc(3rem - 8.5px); width: 45px; height: 22.5px; background: var(--color-ligne); }
+    &::before { left: calc(3rem - 2.83px); width: 33.66px; height: 16.83px; background: var(--color-ligne); }
     &::after { left: 3rem; width: 28px; height: 14px; background: var(--color-fond); }
   }
   .sequence { display: flex; flex-direction: column; justify-content: flex-end; max-height: 100%; }
@@ -46,7 +46,7 @@
   .marque {
     position: absolute; z-index: 2; top: calc(var(--space-3) + env(safe-area-inset-top)); left: var(--space-4);
     display: flex; align-items: center; height: var(--tap);
-    color: var(--color-encre); font-size: var(--step--1); font-weight: 900;
+    color: var(--color-encre); font-size: var(--step-2); font-weight: 800;
   }
   /* Téléphone couché : l'écran ne tient pas, on demande de le redresser (le manifeste fixe le portrait une
      fois l'app installée ; un navigateur ne permet pas de bloquer la rotation). */
@@ -84,7 +84,7 @@
   .bulle {
     position: relative; overflow-y: auto; overscroll-behavior: contain;
     padding: var(--space-5); border: 2px solid var(--color-ligne); border-radius: var(--radius-l);
-    background: var(--color-fond); box-shadow: 0 var(--tranche) 0 var(--color-ligne);
+    background: var(--color-fond);
     font-size: var(--step-2); font-weight: 800; line-height: 1.3;
     animation: apparait 0.22s var(--rebond);
   }
@@ -233,16 +233,12 @@
     &:active { translate: 0 var(--tranche); box-shadow: none; }
   }
   .carte-icone {
-    grid-row: span 2; display: grid; place-items: center; width: 2.75rem; height: 2.75rem;
+    display: grid; place-items: center; width: 2.75rem; height: 2.75rem;
     border-radius: 0.75rem; background: var(--intensite); color: var(--color-fond);
     & .icone { width: 1.5rem; height: 1.5rem; }
   }
   .carte-titre { font-size: var(--step-1); font-weight: 800; line-height: 1.2; }
   .carte-duree { font-weight: 800; color: var(--color-gris); font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .carte-pourquoi {
-    grid-column: 2 / -1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
-    color: var(--color-gris); font-size: var(--step--1); line-height: 1.35;
-  }
   .carte-titre { min-width: 0; }
   /* Le choix du coach : entouré de jaune chrono, avec son étiquette posée sur le bord. */
   .carte.is-coach { border-color: var(--color-chrono); box-shadow: 0 var(--tranche) 0 var(--color-chrono); }
