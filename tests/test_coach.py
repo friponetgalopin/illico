@@ -143,23 +143,21 @@ def test_modele_en_panne(pret, conn, monkeypatch):
 def test_choisir_puis_changer(pret, conn, modele):
     pret.post("/demande", data={"minutes": "60", "energie": "3"})
     s = conn.execute("SELECT id, demande_id FROM seance_proposee WHERE position = 2").fetchone()
-    r = pret.post(f"/seances/{s['id']}/choisir", headers={"HX-Request": "true"})
+    r = pret.get(f"/partials/seance/{s['id']}", headers={"HX-Request": "true"})
     assert "× 3" in r.text and "Retour au calme" in r.text and "Finis le dernier bloc à fond" in r.text
-    assert conn.execute("SELECT SUM(choisie) FROM seance_proposee").fetchone()[0] == 1
     r = pret.get(f"/partials/propositions/{s['demande_id']}", headers={"HX-Request": "true"})
-    assert "Une autre, alors" in r.text and "is-choisie" in r.text
-    assert pret.post("/seances/9999/choisir").status_code == 404
+    assert "Une autre, alors" in r.text
+    assert pret.get("/partials/seance/9999").status_code == 404
 
 
-def test_cest_parti_entre_dans_le_contexte(pret, conn, modele):
+def test_cest_parti_n_enregistre_rien(pret, conn, modele):
     pret.post("/demande", data={"minutes": "60", "energie": "3"})
-    s = conn.execute("SELECT id, titre FROM seance_proposee WHERE position = 2").fetchone()
-    r = pret.post(f"/seances/{s['id']}/partir", headers={"HX-Request": "true"})
-    assert "est noté. Bonne séance" in r.text and "Changer de séance" in r.text
-    assert conn.execute("SELECT COUNT(partie_at), SUM(choisie) FROM seance_proposee").fetchone()[:] == (1, 1)
-    pret.post("/demande", data={"minutes": "45", "energie": "4"})
-    contexte = conn.execute("SELECT contexte_texte FROM demande ORDER BY id DESC").fetchone()[0]
-    assert f"lancée depuis l'app : « {s['titre']} »" in contexte and "lancée aujourd'hui à" in contexte
+    s = conn.execute("SELECT id FROM seance_proposee WHERE position = 2").fetchone()
+    avant = [tuple(r) for r in conn.execute("SELECT * FROM seance_proposee")]
+    r = pret.get(f"/partials/partie/{s['id']}", headers={"HX-Request": "true"})
+    assert "bonne séance. Je verrai ça sur Strava" in r.text and "Changer de séance" in r.text
+    assert [tuple(r) for r in conn.execute("SELECT * FROM seance_proposee")] == avant
+    assert pret.get("/partials/partie/9999").status_code == 404
 
 
 def test_sans_athlete_refuse(client):

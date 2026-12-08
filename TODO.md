@@ -26,7 +26,7 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
 ## Améliorations
 
 - [ ] [S] Corriger un record à la main en attendant la fin du parcours de l'historique (proposé, pas fait)
-- [x] [S] Bouton « C'est parti » : séance retenue, relue par le modèle à la demande suivante
+- [x] [S] Bouton « C'est parti » et petit mot de départ (rien n'est enregistré : Strava seul fait foi)
 - [ ] [S] Vérifier que duree_min = somme des étapes (le modèle se trompe parfois : 85 min annoncées pour 65)
 - [ ] [S] Bouton officiel « Connect with Strava » et mention « Powered by Strava » (exigés avant la revue Strava)
 - [ ] [M] Écran « quota atteint » et abonnement (app/quota.py prêt, ACTIF = False)

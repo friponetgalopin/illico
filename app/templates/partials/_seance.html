@@ -15,7 +15,7 @@
   </ol>
   <p class="seance-note"><strong>Objectif :</strong> {{ seance.pourquoi }}</p>
   {% if seance.conseil %}<p class="seance-note"><strong>Conseil :</strong> {{ seance.conseil }}</p>{% endif %}
-  <button class="btn" type="button" hx-post="/seances/{{ seance.id }}/partir" hx-target="#scene">C'est parti</button>
+  <button class="btn" type="button" hx-get="/partials/partie/{{ seance.id }}" hx-target="#scene">C'est parti</button>
   <button class="btn btn-secondaire" type="button" hx-get="/partials/propositions/{{ seance.demande_id }}" hx-target="#scene">Changer de séance</button>
   {% endcall %}
 </div>

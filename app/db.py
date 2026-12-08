@@ -118,10 +118,8 @@ CREATE TABLE IF NOT EXISTS seance_proposee (
     duree_min   INTEGER NOT NULL,
     pourquoi    TEXT NOT NULL,
     etapes_json TEXT NOT NULL,
-    choisie     INTEGER NOT NULL DEFAULT 0,
     choix_coach INTEGER NOT NULL DEFAULT 0,
-    conseil     TEXT,
-    partie_at   TEXT  -- « C'est parti » : la séance que le coureur va faire (UTC)
+    conseil     TEXT
 );
 """
 
@@ -174,8 +172,10 @@ def _migrate(conn: sqlite3.Connection) -> None:
         conn.execute("ALTER TABLE seance_proposee ADD COLUMN choix_coach INTEGER NOT NULL DEFAULT 0")
     if "conseil" not in columns(conn, "seance_proposee"):
         conn.execute("ALTER TABLE seance_proposee ADD COLUMN conseil TEXT")
-    if "partie_at" not in columns(conn, "seance_proposee"):
-        conn.execute("ALTER TABLE seance_proposee ADD COLUMN partie_at TEXT")
+    # On ne garde aucune trace de la séance choisie ou faite : Strava seul la connaît.
+    for colonne in ("choisie", "partie_at"):
+        if colonne in columns(conn, "seance_proposee"):
+            conn.execute(f"ALTER TABLE seance_proposee DROP COLUMN {colonne}")
 
 
 def init() -> None:

@@ -179,25 +179,16 @@ def _seance_de(request: Request, conn: sqlite3.Connection, seance_id: int) -> sq
     return s
 
 
-@router.post("/seances/{seance_id}/choisir")
-def choisir(request: Request, seance_id: int, conn=Depends(db.get_db)):
+@router.get("/partials/seance/{seance_id}")
+def seance(request: Request, seance_id: int, conn=Depends(db.get_db)):
     s = _seance_de(request, conn, seance_id)
-    with db.transaction(conn):
-        conn.execute("UPDATE seance_proposee SET choisie = (id = ?) WHERE demande_id = ?", (s["id"], s["demande_id"]))
     return scene(request, "seance", conn, seance=s, etapes=json.loads(s["etapes_json"]))
 
 
-@router.post("/seances/{seance_id}/partir")
-def partir(request: Request, seance_id: int, conn=Depends(db.get_db)):
-    """Retient la séance que le coureur part faire ; la demande suivante la compare à ce que Strava a reçu."""
-    s = _seance_de(request, conn, seance_id)
-    with db.transaction(conn):
-        conn.execute(
-            """UPDATE seance_proposee SET choisie = (id = :id),
-               partie_at = CASE WHEN id = :id THEN datetime('now') END WHERE demande_id = :demande""",
-            {"id": s["id"], "demande": s["demande_id"]},
-        )
-    return scene(request, "partie", conn, seance=s)
+@router.get("/partials/partie/{seance_id}")
+def partie(request: Request, seance_id: int, conn=Depends(db.get_db)):
+    """Le mot de départ. Rien n'est enregistré : ce que le coureur fait vraiment, seul Strava le sait."""
+    return scene(request, "partie", conn, seance=_seance_de(request, conn, seance_id))
 
 
 @router.get("/partials/mentions")

@@ -17,6 +17,18 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-08 — Aucune trace de la séance choisie (Claude)
+
+- Décision (Eliott) : Strava est et restera la seule source sur ce que le coureur a fait. L'app n'enregistre ni la
+  séance choisie ni la séance lancée. À ne pas rouvrir.
+- Fait : colonnes `seance_proposee.partie_at` et `seance_proposee.choisie` supprimées (migration `DROP COLUMN`,
+  les valeurs déjà écrites disparaissent). La ligne « Dernière séance lancée depuis l'app » sort du contexte et
+  du prompt. Ouvrir une séance et « C'est parti » sont de simples lectures : `GET /partials/seance/{id}` et
+  `GET /partials/partie/{id}` (remplacent `POST /seances/{id}/choisir` et `/partir`). La classe `is-choisie`,
+  sans style, est retirée. Message : « {titre}, bonne séance. Je verrai ça sur Strava au retour. »
+- Ce qui reste stocké : les 3 propositions de chaque demande (`seance_proposee`), pour réafficher la liste avec
+  « Changer de séance ».
+
 ## 2026-12-08 — Menu toujours présent, ouverture animée (Claude)
 
 - Fait : avant la connexion Strava, le menu existe aussi (une seule entrée « Mentions légales », chargée dans la

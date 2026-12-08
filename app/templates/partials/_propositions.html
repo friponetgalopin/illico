@@ -7,8 +7,8 @@
   {% call bulle("Choisis ta séance." if not retour else "Une autre, alors.") %}
   <div class="cartes">
     {% for s in seances %}
-    <button class="carte carte-{{ s.type }}{% if s.choisie %} is-choisie{% endif %}{% if s.choix_coach %} is-coach{% endif %}"
-            type="button" hx-post="/seances/{{ s.id }}/choisir" hx-target="#scene">
+    <button class="carte carte-{{ s.type }}{% if s.choix_coach %} is-coach{% endif %}"
+            type="button" hx-get="/partials/seance/{{ s.id }}" hx-target="#scene">
       {% if s.choix_coach %}<span class="carte-coach">Choix du coach</span>{% endif %}
       <span class="carte-icone">{{ icone(s.type) }}</span>
       <span class="carte-titre">{{ s.titre }}</span>

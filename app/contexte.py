@@ -1,7 +1,7 @@
 """Contexte d'entraînement envoyé au modèle : un texte court, chiffré, sans flux brut."""
 
 import sqlite3
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta
 
 from app import blocs
 from app.blocs import Bloc
@@ -92,23 +92,6 @@ def _recentes(seances: list[sqlite3.Row], maintenant: datetime) -> str:
     return " (aucune hier ni aujourd'hui)"
 
 
-def _prevue(conn: sqlite3.Connection, athlete_id: int, maintenant: datetime) -> str:
-    """La dernière séance lancée avec « C'est parti », pour la comparer aux courses qui ont suivi."""
-    s = conn.execute(
-        """SELECT s.titre, s.type, s.duree_min, s.partie_at FROM seance_proposee s
-           JOIN demande d ON d.id = s.demande_id
-           WHERE d.athlete_id = ? AND s.partie_at IS NOT NULL ORDER BY s.partie_at DESC LIMIT 1""",
-        (athlete_id,),
-    ).fetchone()
-    if s is None:
-        return "Dernière séance qu'il a lancée depuis l'app : aucune."
-    d = datetime.fromisoformat(s["partie_at"]).replace(tzinfo=UTC).astimezone(maintenant.tzinfo)
-    return (
-        f"Dernière séance qu'il a lancée depuis l'app : « {s['titre']} » ({s['type']}, {s['duree_min']} min), "
-        f"lancée {_quand(d, maintenant)}."
-    )
-
-
 def _allure_footing(conn: sqlite3.Connection, seances: list[sqlite3.Row]) -> str:
     vitesses = sorted(a["vitesse_moy"] for a in seances if a["vitesse_moy"] and not _dure(conn, a))
     if not vitesses:
@@ -156,7 +139,6 @@ def construire(conn: sqlite3.Connection, athlete: sqlite3.Row, minutes: int, ene
         f"28 derniers jours {_volume(conn, athlete['id'], maintenant, 28)}.",
         _allure_footing(conn, seances),
         _derniere_dure(conn, seances, maintenant),
-        _prevue(conn, athlete["id"], maintenant),
         f"{len(seances)} dernières courses{_recentes(seances, maintenant)}, de la plus récente à la plus ancienne :",
     ]
     lignes += [_ligne(conn, a, maintenant) for a in seances] or ["- aucune course enregistrée."]

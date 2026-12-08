@@ -1,7 +1,7 @@
 {% from "macros.html" import bulle %}
 <div class="sequence" x-data="sequence">
-  {% call bulle("Repos noté. Dors bien, on se revoit demain." if seance.type == "repos"
-                else seance.titre ~ ", c'est noté. Bonne séance, raconte-moi au retour.") %}
+  {% call bulle("Repos, alors. Dors bien, on se revoit demain." if seance.type == "repos"
+                else seance.titre ~ ", bonne séance. Je verrai ça sur Strava au retour.") %}
   <button class="btn-discret" type="button" hx-get="/partials/propositions/{{ seance.demande_id }}" hx-target="#scene">Changer de séance</button>
   {% endcall %}
 </div>
