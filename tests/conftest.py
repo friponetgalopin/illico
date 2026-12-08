@@ -1,7 +1,7 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from app import config, db
+from app import acces, config, db
 from app.main import app
 
 
@@ -15,8 +15,19 @@ def data_dir(tmp_path, monkeypatch):
 
 
 @pytest.fixture
-def client(data_dir):
+def anon(data_dir):
+    """Visiteur sans code d'accès."""
     with TestClient(app) as c:
+        yield c
+
+
+@pytest.fixture
+def client(data_dir):
+    """Visiteur qui a saisi le code d'accès."""
+    with TestClient(app) as c:
+        conn = db.connect()
+        c.cookies.set(acces.COOKIE, acces.jeton(conn))
+        conn.close()
         yield c
 
 

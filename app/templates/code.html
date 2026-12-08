@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block body %}
+<main class="page center">
+  <form method="post" action="/code" class="stack-m code-form">
+    <input type="hidden" name="next" value="{{ next }}">
+    <label class="field{% if erreur %} has-error{% endif %}">
+      <span class="field-label">Code d'accès</span>
+      <input name="code" value="{{ code or '' }}" maxlength="12" required autofocus
+             autocomplete="one-time-code" inputmode="text" autocapitalize="characters" spellcheck="false"
+             {% if erreur %}aria-invalid="true" aria-describedby="code-error"{% endif %}>
+      {% if erreur %}<span class="field-error" id="code-error">{{ erreur }}</span>{% endif %}
+    </label>
+    <button class="btn btn-primary" type="submit">Entrer</button>
+  </form>
+</main>
+{% endblock %}

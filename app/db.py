@@ -11,6 +11,12 @@ CREATE TABLE IF NOT EXISTS settings (
     key   TEXT PRIMARY KEY,
     value TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS attempt (
+    ip TEXT NOT NULL,
+    at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS attempt_ip ON attempt(ip, at);
 """
 
 
@@ -66,6 +72,9 @@ def init() -> None:
     try:
         conn.executescript(SCHEMA)
         _migrate(conn)
+        from app import acces  # import local : acces importe db
+
+        acces.ensure_secrets(conn)
     finally:
         conn.close()
 

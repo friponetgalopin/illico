@@ -2,15 +2,16 @@
 
 from contextlib import asynccontextmanager
 from pathlib import Path
+from urllib.parse import quote
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import HTTPException
-from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app import config, db
-from app.routes import public
+from app import acces, config, db
+from app.routes import code, public
 from app.web import STATIC, is_htmx, render
 
 # Tout est servi par l'application elle-même : aucun CDN, aucun script ni style inline.
@@ -40,7 +41,28 @@ async def lifespan(_app: FastAPI):
 
 app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
+app.include_router(code.router)
 app.include_router(public.router)
+
+
+@app.middleware("http")
+async def verrou(request: Request, call_next):
+    """Tout le site exige le cookie d'accès, sauf les chemins de acces.OUVERTS et /static."""
+    path = request.url.path
+    if path in acces.OUVERTS or path.startswith("/static/"):
+        return await call_next(request)
+    conn = db.connect()
+    try:
+        ok = acces.cookie_valide(conn, request.cookies.get(acces.COOKIE))
+    finally:
+        conn.close()
+    if ok:
+        return await call_next(request)
+    if path.startswith("/api/"):
+        return JSONResponse({"detail": "Code d'accès requis"}, status_code=401)
+    if is_htmx(request):
+        return PlainTextResponse("", headers={"HX-Redirect": "/code"})
+    return RedirectResponse("/code?next=" + quote(path), status_code=303)
 
 
 @app.middleware("http")
