@@ -10,15 +10,16 @@ REPONSE = {
     "contexte": "Tu as fait ton seuil ce midi, tes jambes ont déjà travaillé.",
     "logique": "Avec une heure et peu d'énergie, je veux du volume lent.",
     "seances": [
-        {"titre": "Footing souple", "type": "footing", "duree_min": 45, "pourquoi": "Digérer le seuil.",
+        {"titre": "Footing souple", "type": "footing", "duree_min": 45, "objectif": "Digérer le seuil",
          "etapes": [{"nom": "Footing", "detail": "45 min à 6:15-6:30", "repetitions": 1}]},
-        {"titre": "Récupération", "type": "recuperation", "duree_min": 30, "pourquoi": "Tourner les jambes.",
+        {"titre": "Récupération", "type": "recuperation", "duree_min": 30, "objectif": "Tourner les jambes",
          "etapes": [{"nom": "Footing", "detail": "30 min à 6:40", "repetitions": 1}]},
-        {"titre": "3 × 8 min seuil", "type": "seuil", "duree_min": 55, "pourquoi": "Allure semi.",
+        {"titre": "3 × 8 min seuil", "type": "seuil", "duree_min": 55, "objectif": "Travailler l'allure semi",
          "etapes": [{"nom": "Échauffement", "detail": "15 min à 6:00", "repetitions": 1},
                     {"nom": "Bloc", "detail": "8 min à 4:15, récup 2 min", "repetitions": 3},
                     {"nom": "Retour au calme", "detail": "10 min à 6:10", "repetitions": 1}]},
     ],
+    "choix_coach": 1,
 }  # fmt: skip
 
 
@@ -136,7 +137,23 @@ def test_deconnexion_efface_tout(pret, conn, modele):
 def test_validation_du_modele():
     ok = json.dumps(REPONSE)
     assert coach.valider(ok, 60)["seances"][0]["titre"] == "Footing souple"
-    for brut, minutes in (("{}", 60), (ok, 40), (json.dumps(REPONSE | {"seances": REPONSE["seances"][:2]}), 60)):
+    repos = {
+        "titre": "Repos",
+        "type": "repos",
+        "duree_min": 0,
+        "objectif": "Laisser les jambes récupérer",
+        "etapes": [{"nom": "Repos", "detail": "Marche 20 min si tu as envie de bouger", "repetitions": 1}],
+    }
+    assert coach.valider(json.dumps(REPONSE | {"seances": [repos, *REPONSE["seances"][::2]]}), 60)
+    sans_choix = {k: v for k, v in REPONSE.items() if k != "choix_coach"}
+    footing_vide = {**REPONSE["seances"][0], "duree_min": 0}
+    for brut, minutes in (
+        ("{}", 60),
+        (ok, 40),
+        (json.dumps(REPONSE | {"seances": REPONSE["seances"][:2]}), 60),
+        (json.dumps(sans_choix), 60),
+        (json.dumps(REPONSE | {"seances": [footing_vide, *REPONSE["seances"][::2]]}), 60),
+    ):
         with pytest.raises(coach.CoachErreur):
             coach.valider(brut, minutes)
 

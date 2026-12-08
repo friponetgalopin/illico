@@ -17,6 +17,21 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-08 — Deuxième série de retours : jauge, choix du coach, repos (Claude)
+
+- Fait, côté utilisateur : énergie en jauge de 5 crans (seul le libellé choisi s'affiche, 3 par défaut, bouton
+  « Voir mes séances ») ; Coach écrit deux fois plus vite (14 ms par caractère) ; pas de zoom (viewport +
+  `touch-action: manipulation`) ni de sélection de texte hors champs ; plus de contour de focus sur écran tactile
+  (gardé au clavier sur ordinateur) ; carte « Choix du coach » entourée de jaune ; objectif en une formule à
+  l'infinitif, sur une ligne, repris sous les étapes de la séance choisie ; pointe de bulle isocèle, trait de
+  6 px comme le bas de la bulle ; bulles plus hautes. Nouvel avatar.riv (sans filigrane).
+- Fait, côté données : colonne `seance_proposee.choix_coach` (migration additive) ; le modèle renvoie
+  `choix_coach` (1 à 3) et `objectif` (rangé dans la colonne `pourquoi`). Nouveaux types `repos` (durée 0,
+  accepté par la validation) et `renforcement`. Faux Strava : toutes les sorties reculées de 5 jours.
+- Décision : fournisseur Cerebras d'abord, Groq en secours (mesuré sur le même contexte, gpt-oss-120b : Cerebras
+  1,3 à 1,8 s au total, Groq 4 à 6,5 s, premier jeton ≈ 0,5 s pour les deux).
+- Décision : exemples de ton sans date (le modèle recopiait « 11 km hier »).
+
 ## 2026-12-08 — Retours sur l'avatar et la bulle (Claude)
 
 - Fait : lecteur Rive passé à `@rive-app/webgl2` 2.58.0 (rive.js 720 ko + wasm 2,6 Mo, 1,1 Mo compressé) :
@@ -27,9 +42,8 @@ Format d'une entrée :
   et des arrondis concentriques.
 - Décision : remplace la décision canvas-lite plus bas. WebGL2 devient obligatoire pour voir Coach (sans lui,
   la toile reste vide, le reste marche).
-- Question ouverte : l'écran gris avec un « R » puis noir au chargement vient du fichier `avatar.riv`
-  lui-même (artboard « Watermark », filigrane des exports Rive gratuits), pas du code. À réexporter depuis
-  un compte Rive qui l'enlève.
+- Constat : l'écran gris avec un « R » puis noir au chargement venait du filigrane de l'export Rive gratuit
+  dans `avatar.riv` (réexporté depuis, voir l'entrée suivante).
 
 ## 2026-12-08 — Première version complète : Coach, faux Strava, découpage des séances (Claude)
 

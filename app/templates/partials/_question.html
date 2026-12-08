@@ -17,13 +17,21 @@
   <button type="button" class="btn" x-on:click="suivante">Continuer</button>
   {% endcall %}
   {% call bulle("Et côté énergie ?") %}
-  <div class="energies">
-    {% for n in [5, 4, 3, 2, 1] %}
-    <button class="btn btn-energie energie-{{ n }}" type="submit" name="energie" value="{{ n }}">
-      <span class="energie-n" aria-hidden="true">{{ n }}</span>{{ energies[n] }}
-    </button>
-    {% endfor %}
-  </div>
+  <fieldset class="jauge">
+    <legend class="visually-hidden">Énergie, de 1 à 5</legend>
+    <div class="jauge-crans">
+      {% for n in [1, 2, 3, 4, 5] %}
+      <label class="jauge-cran">
+        <input class="visually-hidden" type="radio" name="energie" value="{{ n }}"{% if n == 3 %} checked{% endif %}>
+        <span class="visually-hidden">{{ energies[n] }}</span>
+      </label>
+      {% endfor %}
+    </div>
+    <p class="jauge-libelle" aria-hidden="true">
+      {% for n in [1, 2, 3, 4, 5] %}<span class="jauge-l{{ n }}">{{ energies[n] }}</span>{% endfor %}
+    </p>
+  </fieldset>
+  <button class="btn" type="submit">Voir mes séances</button>
   <button type="button" class="btn btn-secondaire" x-on:click="precedente">Changer le temps</button>
   {% endcall %}
 </form>

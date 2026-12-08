@@ -20,18 +20,18 @@
     margin-top: env(safe-area-inset-top); margin-bottom: env(safe-area-inset-bottom);
     display: flex; flex-direction: column; justify-content: flex-end;
   }
-  /* La pointe vers Coach : un triangle bordé (fond posé sur un triangle de la couleur du trait), qui couvre
-     le bas de la bulle sans rien déborder dedans. La scène finit au bord extérieur de la bulle, la bulle
-     d'attente au bord intérieur de sa bordure. */
-  .scene { --pointe-y: calc(100% - 2px); }
-  .bulle-attente { --pointe-y: 100%; }
+  /* La pointe vers Coach : triangle isocèle à angle droit, le fond posé sur un triangle couleur du trait plus
+     grand de 6 px tout autour, l'épaisseur du bas de la bulle (bordure 2 px + tranche 4 px). --pointe-y : le bas
+     extérieur de la bordure ; le haut des triangles recouvre la bordure. */
+  .scene { --pointe-y: 100%; }
+  .bulle-attente { --pointe-y: calc(100% + 2px); }
   .scene, .bulle-attente {
     &::before, &::after {
-      content: ""; position: absolute; z-index: 1; top: var(--pointe-y); left: 3.25rem;
-      clip-path: polygon(0 0, 100% 0, 0 100%);
+      content: ""; position: absolute; z-index: 1; top: calc(var(--pointe-y) - 2px);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
     }
-    &::before { width: 20px; height: 18px; background: var(--color-ligne); }
-    &::after { margin-left: 2px; width: 15px; height: 13.5px; background: var(--color-fond); }
+    &::before { left: calc(3rem - 8.5px); width: 45px; height: 22.5px; background: var(--color-ligne); }
+    &::after { left: 3rem; width: 28px; height: 14px; background: var(--color-fond); }
   }
   .sequence { display: flex; flex-direction: column; justify-content: flex-end; max-height: 100%; }
 
@@ -127,18 +127,43 @@
     & span { color: var(--color-gris); font-size: var(--step-2); }
   }
 
-  /* ——— énergie : de « En pétard » en haut à « Grosse flemme » en bas ——— */
-  .energies { display: grid; gap: var(--space-3); }
-  .btn-energie { justify-content: flex-start; }
-  .energie-n {
-    display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%;
-    background: rgb(255 255 255 / 0.25); font-weight: 900;
+  /* ——— énergie : une jauge de 5 crans qui montent ; seul le libellé choisi s'affiche ——— */
+  .jauge { display: grid; gap: var(--space-2); border: 0; }
+  .jauge-crans { display: grid; grid-template-columns: repeat(5, 1fr); align-items: end; gap: var(--space-2); }
+  .jauge-cran {
+    display: block; border-radius: 0.6rem; background: var(--color-voile); cursor: pointer;
+    box-shadow: inset 0 0 0 2px var(--color-ligne); transition: background 0.15s;
+    &:nth-child(1) { height: 2.5rem; } &:nth-child(2) { height: 3.25rem; } &:nth-child(3) { height: 4rem; }
+    &:nth-child(4) { height: 4.75rem; } &:nth-child(5) { height: 5.5rem; }
+    &:has(:focus-visible) { outline: 3px solid var(--color-piste); outline-offset: 2px; }
   }
-  .energie-5 { --fond: var(--color-tartan); --ombre: var(--color-tartan-fonce); }
-  .energie-4 { --fond: var(--color-chrono); --ombre: var(--color-chrono-fonce); --texte: var(--color-encre); }
-  .energie-3 { --fond: var(--color-gazon); --ombre: var(--color-gazon-fonce); }
-  .energie-2 { --fond: var(--color-lagon); --ombre: var(--color-lagon-fonce); }
-  .energie-1 { --fond: var(--color-ardoise); --ombre: var(--color-ardoise-fonce); }
+  .jauge-libelle {
+    text-align: center; font-size: var(--step-1); font-weight: 900;
+    & span { display: none; }
+  }
+  .jauge:has([value="1"]:checked) {
+    --niveau: var(--color-ardoise); --niveau-texte: var(--color-ardoise-fonce);
+    & .jauge-l1 { display: inline; }
+  }
+  .jauge:has([value="2"]:checked) {
+    --niveau: var(--color-lagon); --niveau-texte: var(--color-lagon-fonce);
+    & .jauge-l2 { display: inline; }
+  }
+  .jauge:has([value="3"]:checked) {
+    --niveau: var(--color-gazon); --niveau-texte: var(--color-gazon-fonce);
+    & .jauge-l3 { display: inline; }
+  }
+  .jauge:has([value="4"]:checked) {
+    --niveau: var(--color-chrono); --niveau-texte: var(--color-encre);
+    & .jauge-l4 { display: inline; }
+  }
+  .jauge:has([value="5"]:checked) {
+    --niveau: var(--color-tartan); --niveau-texte: var(--color-tartan-fonce);
+    & .jauge-l5 { display: inline; }
+  }
+  /* Les crans jusqu'au choisi prennent la couleur du niveau : tous ceux qui ne sont pas après lui. */
+  .jauge-cran:has(:checked), .jauge-cran:has(~ .jauge-cran :checked) { background: var(--niveau); box-shadow: none; }
+  .jauge-libelle span { color: var(--niveau-texte); }
 
   /* ——— séances : la couleur dit l'intensité ——— */
   .carte-footing, .carte-recuperation, .carte-sortie_longue { --intensite: var(--color-gazon); }
@@ -151,7 +176,7 @@
     padding: var(--space-3) var(--space-4); border: 2px solid var(--color-ligne); border-radius: var(--radius);
     background: var(--color-fond); box-shadow: 0 var(--tranche) 0 var(--color-ligne);
     text-align: left; cursor: pointer; transition: translate 0.08s, box-shadow 0.08s, border-color 0.15s;
-    &:hover, &.is-choisie { border-color: var(--color-piste); }
+    position: relative;
     &:active { translate: 0 var(--tranche); box-shadow: none; }
   }
   .carte-icone {
@@ -161,7 +186,22 @@
   }
   .carte-titre { font-size: var(--step-1); font-weight: 800; line-height: 1.2; }
   .carte-duree { font-weight: 800; color: var(--color-gris); font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .carte-pourquoi { grid-column: 2 / -1; color: var(--color-gris); font-size: var(--step--1); line-height: 1.35; }
+  .carte-pourquoi {
+    grid-column: 2 / -1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+    color: var(--color-gris); font-size: var(--step--1); line-height: 1.35;
+  }
+  .carte-titre { min-width: 0; }
+  /* Le choix du coach : entouré de jaune chrono, avec son étiquette posée sur le bord. */
+  .carte.is-coach { border-color: var(--color-chrono); box-shadow: 0 var(--tranche) 0 var(--color-chrono-fonce); }
+  .carte-coach {
+    position: absolute; top: -0.7rem; right: var(--space-3); padding: 0 var(--space-2);
+    border-radius: 999px; background: var(--color-chrono); color: var(--color-encre);
+    font-size: var(--step--1); font-weight: 900; line-height: 1.4;
+  }
+  .carte.is-coach { margin-top: var(--space-2); }
+  .carte-renforcement { --intensite: var(--color-lagon); }
+  .carte-repos { --intensite: var(--color-ardoise); }
+  .seance-objectif { font-size: var(--step-0); line-height: 1.4; }
 
   .etapes { display: grid; gap: var(--space-2); list-style: none; }
   .etape {

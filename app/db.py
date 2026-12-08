@@ -110,7 +110,8 @@ CREATE TABLE IF NOT EXISTS seance_proposee (
     duree_min   INTEGER NOT NULL,
     pourquoi    TEXT NOT NULL,
     etapes_json TEXT NOT NULL,
-    choisie     INTEGER NOT NULL DEFAULT 0
+    choisie     INTEGER NOT NULL DEFAULT 0,
+    choix_coach INTEGER NOT NULL DEFAULT 0
 );
 """
 
@@ -159,6 +160,8 @@ def _migrate(conn: sqlite3.Connection) -> None:
             conn.execute("ALTER TABLE item ADD COLUMN photo TEXT")
     Chaque migration a son test dans tests/test_migration.py.
     """
+    if "choix_coach" not in columns(conn, "seance_proposee"):
+        conn.execute("ALTER TABLE seance_proposee ADD COLUMN choix_coach INTEGER NOT NULL DEFAULT 0")
 
 
 def init() -> None:

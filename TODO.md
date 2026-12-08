@@ -8,7 +8,7 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
 
 ## Bugs
 
-- [ ] [XS] Réexporter avatar.riv sans le filigrane Rive (carré gris « R » puis noir au chargement) (origine : retour du 2026-12-08)
+- [x] [XS] Réexporter avatar.riv sans le filigrane Rive (carré gris « R » puis noir au chargement) (origine : retour du 2026-12-08)
 
 ## Prototype en cours (jusqu'au critère « Fini quand » de PITCH.md)
 

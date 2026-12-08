@@ -1,6 +1,7 @@
 {% from "macros.html" import bulle, icone %}
 <div class="sequence" x-data="sequence">
-  {% call bulle(seance.titre ~ ", " ~ seance.duree_min ~ " min. Au boulot.") %}
+  {% call bulle(seance.titre ~ ". Demain, on reprend." if seance.type == "repos"
+                else seance.titre ~ ", " ~ seance.duree_min ~ " min. Au boulot.") %}
   <ol class="etapes carte-{{ seance.type }}">
     {% for e in etapes %}
     <li class="etape">
@@ -12,6 +13,7 @@
     </li>
     {% endfor %}
   </ol>
+  <p class="seance-objectif"><strong>Objectif :</strong> {{ seance.pourquoi }}</p>
   <button class="btn btn-secondaire" type="button" hx-get="/partials/propositions/{{ seance.demande_id }}" hx-target="#scene">Changer de séance</button>
   {% endcall %}
 </div>

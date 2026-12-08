@@ -21,3 +21,22 @@ def test_init_idempotent_sans_perte(tmp_path, monkeypatch):
     conn = db.connect()
     assert db.setting(conn, "code") == "ABC123"
     conn.close()
+
+
+def test_choix_coach_ajoute(tmp_path, monkeypatch):
+    monkeypatch.setattr(config, "DATA_DIR", tmp_path)
+    monkeypatch.setattr(config, "DB_PATH", tmp_path / "v1.sqlite3")
+    old = sqlite3.connect(config.DB_PATH)
+    old.execute("CREATE TABLE seance_proposee (id INTEGER PRIMARY KEY, demande_id INTEGER, titre TEXT)")
+    old.execute("INSERT INTO seance_proposee VALUES (1, 1, 'Footing')")
+    old.commit()
+    old.close()
+
+    db.init()
+
+    conn = db.connect()
+    assert dict(conn.execute("SELECT titre, choix_coach FROM seance_proposee").fetchone()) == {
+        "titre": "Footing",
+        "choix_coach": 0,
+    }
+    conn.close()

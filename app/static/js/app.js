@@ -6,7 +6,7 @@
 // Une séquence = des bulles montrées une par une. Le texte s'écrit lettre par lettre (le reste est déjà en place,
 // invisible, pour que la bulle ne change pas de taille), puis la suite apparaît : flèche, boutons, formulaire.
 
-const VITESSE_MS = 28; // un caractère toutes les 28 ms, ~35 par seconde
+const VITESSE_MS = 14; // un caractère toutes les 14 ms, ~70 par seconde
 const mouvementReduit = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 let coachParle = false; // lu par l'avatar à son chargement, s'il arrive en pleine phrase
 const parler = (oui) => {

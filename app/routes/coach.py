@@ -112,10 +112,10 @@ def demande(request: Request, minutes: str = Form(""), energie: str = Form(""), 
         )
         for pos, s in enumerate(reponse["seances"]):
             conn.execute(
-                """INSERT INTO seance_proposee(demande_id, position, titre, type, duree_min, pourquoi, etapes_json)
-                   VALUES (?, ?, ?, ?, ?, ?, ?)""",
-                (demande_id, pos, s["titre"].strip(), s["type"], s["duree_min"], s["pourquoi"].strip(),
-                 json.dumps(s["etapes"], ensure_ascii=False)),
+                """INSERT INTO seance_proposee(demande_id, position, titre, type, duree_min, pourquoi, etapes_json,
+                       choix_coach) VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+                (demande_id, pos, s["titre"].strip(), s["type"], s["duree_min"], s["objectif"].strip().rstrip("."),
+                 json.dumps(s["etapes"], ensure_ascii=False), pos + 1 == reponse["choix_coach"]),
             )  # fmt: skip
     return _propositions(request, conn, athlete, demande_id, retour=False)
 

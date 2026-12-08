@@ -53,7 +53,7 @@
     --tranche: 4px;            /* épaisseur du dessous des boutons et des bulles */
     --tap: 44px;
     --avatar: 9.5rem;
-    --bas-bulle: calc(var(--avatar) + var(--space-3)); /* le bas des bulles, au-dessus de la tête de Coach */
+    --bas-bulle: calc(var(--avatar) + var(--space-5) + var(--space-2)); /* le bas des bulles, au-dessus de la tête de Coach */
     --cadre: 26.875rem;        /* largeur d'un grand téléphone : le cadre sur ordinateur */
     --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
     --rebond: cubic-bezier(0.3, 1.5, 0.5, 1);
@@ -68,9 +68,11 @@
 }
 
 @layer base {
-  html { -webkit-text-size-adjust: 100%; height: 100%; }
+  /* touch-action : pas de zoom au double tap (fréquent par erreur sur les boutons). */
+  html { -webkit-text-size-adjust: 100%; height: 100%; touch-action: manipulation; }
   body {
     min-height: 100%;
+    user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
     background: var(--color-fond);
     color: var(--color-encre);
     font: 600 var(--step-0) / 1.45 var(--font);
@@ -78,6 +80,9 @@
   }
   a { color: var(--color-piste); text-underline-offset: 3px; }
   :focus-visible { outline: 3px solid var(--color-piste); outline-offset: 2px; }
+  /* Écran tactile : aucun contour de focus (il restait autour du bouton touché). Clavier et souris : gardé. */
+  @media (pointer: coarse) { :focus-visible { outline: none; } }
+  input, textarea { user-select: text; -webkit-user-select: text; }
   ::selection { background: var(--color-piste); color: var(--color-fond); }
 }
 
@@ -94,7 +99,7 @@
     box-shadow: 0 var(--tranche) 0 var(--ombre);
     font-size: var(--step-1); font-weight: 800; line-height: 1.2; text-align: center; text-decoration: none;
     cursor: pointer; transition: translate 0.08s, box-shadow 0.08s, filter 0.15s;
-    &:hover { filter: brightness(1.06); }
+    @media (hover: hover) { &:hover { filter: brightness(1.06); } }
     &:active { translate: 0 var(--tranche); box-shadow: 0 0 0 var(--ombre); }
     &:disabled { filter: grayscale(1); opacity: 0.6; cursor: not-allowed; }
   }
