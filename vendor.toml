@@ -34,17 +34,18 @@ extract = "package/LICENSE"
 to = "app/static/fonts/OFL.txt"
 
 [rive]
-# Lecteur de l'avatar (avatar.riv). Build « lite » : liaison de données incluse, wasm de 0,9 Mo au lieu de 2,4.
+# Lecteur de l'avatar (avatar.riv). Build webgl2 = moteur de rendu complet de Rive : le build « lite » ne
+# dessinait ni les maillages d'image ni certains dégradés. wasm de 2,6 Mo (1,1 Mo compressé), en cache 1 an.
 # Le wasm est chargé depuis /static (RuntimeLoader.setWasmUrl dans coach.js), jamais depuis unpkg.
 version = "2.58.0"
-url = "https://registry.npmjs.org/@rive-app/canvas-lite/-/canvas-lite-2.58.0.tgz"
-sha256 = "0840c6df0734e62660e08b43a2eb64c0c56def5c2bccf31a0876e5a851e1a34a"
+url = "https://registry.npmjs.org/@rive-app/webgl2/-/webgl2-2.58.0.tgz"
+sha256 = "a200a4af82a594a7c2362ef426995f3a9ee93aa3d12af7a538f7d019edccdcf4"
 extract = "package/rive.js"
 to = "app/static/vendor/rive/rive.js"
 
 [rive-wasm]
 version = "2.58.0"
-url = "https://registry.npmjs.org/@rive-app/canvas-lite/-/canvas-lite-2.58.0.tgz"
-sha256 = "0840c6df0734e62660e08b43a2eb64c0c56def5c2bccf31a0876e5a851e1a34a"
+url = "https://registry.npmjs.org/@rive-app/webgl2/-/webgl2-2.58.0.tgz"
+sha256 = "a200a4af82a594a7c2362ef426995f3a9ee93aa3d12af7a538f7d019edccdcf4"
 extract = "package/rive.wasm"
 to = "app/static/vendor/rive/rive.wasm"

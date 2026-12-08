@@ -17,6 +17,20 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-08 — Retours sur l'avatar et la bulle (Claude)
+
+- Fait : lecteur Rive passé à `@rive-app/webgl2` 2.58.0 (rive.js 720 ko + wasm 2,6 Mo, 1,1 Mo compressé) :
+  canvas-lite ne dessine ni les maillages d'image (« No WebGL support. Image mesh will not be drawn ») ni
+  certains dégradés. L'avatar est dessiné à 3 pixels par point au moins, recalculé au redimensionnement : net
+  au zoom. Les bulles finissent plus haut (`--bas-bulle`), la pointe est un triangle bordé (deux
+  `clip-path`) au lieu d'un carré tourné qui débordait dans la bulle, la bulle des séances a des marges égales
+  et des arrondis concentriques.
+- Décision : remplace la décision canvas-lite plus bas. WebGL2 devient obligatoire pour voir Coach (sans lui,
+  la toile reste vide, le reste marche).
+- Question ouverte : l'écran gris avec un « R » puis noir au chargement vient du fichier `avatar.riv`
+  lui-même (artboard « Watermark », filigrane des exports Rive gratuits), pas du code. À réexporter depuis
+  un compte Rive qui l'enlève.
+
 ## 2026-12-08 — Première version complète : Coach, faux Strava, découpage des séances (Claude)
 
 - Fait, côté utilisateur : tout se passe dans une bulle au-dessus de l'avatar Rive. Connexion Strava (simulée) →

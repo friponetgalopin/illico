@@ -129,7 +129,10 @@ document.addEventListener("alpine:init", () => {
         autoplay: !mouvementReduit(),
         autoBind: true,
         onLoad: () => {
-          anim.resizeDrawingSurfaceToCanvas();
+          // Au moins 3 pixels par point : l'avatar reste net quand on zoome.
+          const net = () => anim.resizeDrawingSurfaceToCanvas(Math.max(window.devicePixelRatio, 3));
+          net();
+          window.addEventListener("resize", net);
           const parle = anim.viewModelInstance?.boolean("IsTalking");
           if (parle) parle.value = coachParle;
           window.addEventListener("coach:parle", (e) => {
