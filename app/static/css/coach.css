@@ -2,7 +2,8 @@
 
 @layer layout {
   .ecran {
-    position: relative; height: 100svh; overflow: hidden; background: var(--color-fond);
+    position: relative; height: 100svh; overflow: hidden;
+    background: radial-gradient(150% 120% at 50% 100%, var(--color-fond) 35%, var(--color-ciel));
     padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   }
   /* Ordinateur : le cadre du téléphone au centre, sur le bleu piste. */
@@ -22,12 +23,17 @@
     padding: calc(env(safe-area-inset-top) + var(--entete)) var(--space-4)
       calc(env(safe-area-inset-bottom) + var(--space-2));
   }
+  /* Pousse la conversation en bas quand elle est courte ; s'efface quand elle dépasse. */
+  .defile::before { content: ""; flex: 1 0 0; }
+  /* En-tête blanc plein, puis fondu vers le fond. */
   .ecran::after {
     content: ""; position: absolute; z-index: 1; inset: 0 0 auto; pointer-events: none;
-    height: calc(env(safe-area-inset-top) + var(--entete));
-    background: linear-gradient(var(--color-fond) 55%, transparent);
+    height: calc(env(safe-area-inset-top) + var(--entete) + var(--space-5));
+    background: linear-gradient(var(--color-fond) calc(100% - var(--space-5)), transparent);
   }
-  .scene { position: relative; z-index: 1; margin-top: auto; }
+  .historique, .sequence { display: flex; flex-direction: column; gap: var(--space-3); }
+  .historique:not(:empty) { margin-bottom: var(--space-3); }
+  .scene { position: relative; z-index: 1; }
   /* La pointe vers Coach : triangle isocèle à angle droit, le fond posé sur un triangle couleur du trait plus
      grand de 2 px tout autour (la bordure de la bulle). --pointe-y : le bas extérieur de la bordure ; le haut des
      triangles recouvre la bordure. */
@@ -116,10 +122,15 @@
     & .icone { width: 1.5rem; height: 1.5rem; }
   }
   .bulle.is-done .bulle-suivant { visibility: visible; animation: saute 0.9s var(--ease) infinite; }
+  .bulle.is-passee {
+    filter: grayscale(1); opacity: 0.5; animation: none;
+    & .bulle-suivant { visibility: hidden; animation: none; }
+    & .bulle-suite { animation: none; }
+  }
 
   /* Coach écrit… : remplace la scène pendant une requête. */
   .bulle-attente {
-    display: none; position: relative; z-index: 1; margin-top: auto; align-self: flex-start;
+    display: none; position: relative; z-index: 1; margin-top: var(--space-3); align-self: flex-start;
     gap: var(--space-2); padding: var(--space-4) var(--space-5); overflow: visible;
     & span {
       width: 0.75rem; height: 0.75rem; border-radius: 50%; background: var(--color-gris);
@@ -128,7 +139,11 @@
       &:nth-child(3) { animation-delay: 0.3s; }
     }
   }
-  body.attend .scene { display: none; }
+  /* Pendant une requête, la bulle en cours passe déjà au gris et les points apparaissent dessous. */
+  body.attend .scene {
+    & .bulle:not([hidden]) { filter: grayscale(1); opacity: 0.5; pointer-events: none; }
+    &::before, &::after { display: none; }
+  }
   body.attend .bulle-attente { display: flex; }
 
   .strava { display: grid; gap: var(--space-3); }

@@ -2,9 +2,9 @@
 
 {# Une bulle de Coach : le texte s'écrit lettre par lettre (composant « sequence » de app.js), puis la suite
    (boutons, formulaire, cartes) apparaît. suivant=True : une flèche mène à la bulle d'après. #}
-{% macro bulle(texte, suivant=False) -%}
+{% macro bulle(texte, suivant=False, efface=False) -%}
 {% set texte = texte|insecable %}
-<div class="bulle" x-on:click="avancer">
+<div class="bulle" x-on:click="avancer"{% if efface %} data-efface{% endif %}>
   <p class="bulle-texte" data-texte="{{ texte }}">
     <span class="visually-hidden">{{ texte }}</span><span class="tape" aria-hidden="true"></span><span class="reste" aria-hidden="true">{{ texte }}</span>
   </p>

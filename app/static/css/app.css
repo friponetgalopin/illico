@@ -17,6 +17,7 @@
     --color-ligne: #dfe4ee;
     --color-voile: #f4f7fc;
     --color-fond: #ffffff;
+    --color-ciel: #bfe0ff;         /* haut de l'écran, au-dessus de Coach */
     --color-piste: #1f6bff;        /* bleu piste : action, fond autour du cadre */
     --color-piste-fonce: #1450c8;
     --color-piste-clair: #e6eeff;

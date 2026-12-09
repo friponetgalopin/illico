@@ -17,6 +17,21 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-09 — Historique de la conversation, fond ciel, en-tête blanc (Claude)
+
+- Fait : les bulles déjà dites restent au-dessus de la bulle en cours, grisées (`grayscale` + 50 %) et inertes
+  (`inert`). Dans un écran, elles restent en place ; quand HTMX remplace la scène, ses bulles visibles sont
+  copiées dans `#historique` (attributs `x-`, `hx-`, `id`, `name`, `for` retirés), tout côté navigateur, rien en
+  base. La bulle « Hello {prénom}, combien de temps… » porte `data-efface` : l'historique (connexion,
+  installation, objectifs) est vidé là. Un rechargement de page repart aussi de zéro.
+- Fait : à chaque nouvelle bulle et quand sa suite apparaît, défilement doux vers le bas (ou vers le début de
+  la bulle si elle dépasse l'écran). Pendant une requête, la bulle en cours passe au gris et les points
+  apparaissent dessous, au lieu de la faire disparaître.
+- Fait : fond en dégradé radial (centre en bas, 150 % × 120 %) du blanc vers `--color-ciel` #BFE0FF. En-tête
+  blanc plein jusqu'à 1 rem sous le titre, puis fondu sur 1,5 rem.
+- Pour revenir en arrière sur l'historique : `passer`, `descendre`, le `htmx:beforeSwap` dans app.js, et
+  `#historique` dans index.html.
+
 ## 2026-12-08 — Aucune trace de la séance choisie (Claude)
 
 - Décision (Eliott) : Strava est et restera la seule source sur ce que le coureur a fait. L'app n'enregistre ni la

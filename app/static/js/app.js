@@ -26,17 +26,36 @@ function finirBulle(bulle) {
   // La suite (boutons, formulaire, cartes) vient d'apparaître : la bulle s'agrandit en douceur pour l'accueillir.
   const apres = bulle.offsetHeight;
   if (apres > avant + 1 && !mouvementReduit()) {
-    bulle.animate(
+    const agrandir = bulle.animate(
       [
         { height: `${avant}px`, overflow: "hidden" },
         { height: `${apres}px`, overflow: "hidden" },
       ],
       { duration: 380, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" },
     );
+    agrandir.finished.then(() => descendre(bulle), () => {});
+  } else if (apres > avant + 1) {
+    descendre(bulle);
   }
   // data-focus : le champ à remplir tout de suite (code d'accès) ; sinon la flèche ou le premier bouton.
   const cible = bulle.querySelector(".bulle-suite [data-focus], .bulle-suivant, .bulle-suite .btn");
   if (cible) cible.focus({ preventScroll: true });
+}
+
+// Les bulles déjà dites restent au-dessus de la bulle en cours : grisées, sans interaction.
+function passer(bulle, oui) {
+  bulle.classList.toggle("is-passee", oui);
+  bulle.inert = oui;
+}
+
+// Fait voir la bulle en cours : le bas de la conversation, ou son début si elle est plus haute que l'écran.
+function descendre(el) {
+  const defile = el.closest(".defile");
+  if (!defile) return;
+  const sousEntete = defile.getBoundingClientRect().top + parseFloat(getComputedStyle(defile).paddingTop);
+  const haut = defile.scrollTop + el.getBoundingClientRect().top - sousEntete;
+  const top = Math.min(defile.scrollHeight - defile.clientHeight, haut);
+  defile.scrollTo({ top, behavior: mouvementReduit() ? "auto" : "smooth" });
 }
 
 function ecrireBulle(bulle) {
@@ -70,7 +89,31 @@ const appInstallee = () =>
   sessionStorage.getItem("installer") === "plus-tard";
 
 // Pendant une requête HTMX, la scène laisse la place à la bulle « Coach écrit… ».
-document.addEventListener("htmx:beforeRequest", () => document.body.classList.add("attend"));
+document.addEventListener("htmx:beforeRequest", () => {
+  document.body.classList.add("attend");
+  const attente = document.getElementById("attente");
+  if (attente) descendre(attente);
+});
+// Avant qu'un nouvel écran remplace la scène, ses bulles visibles passent dans l'historique, copiées sans leurs
+// attributs actifs (Alpine, HTMX) ni identifiants, pour ne rien dupliquer ni déclencher.
+const nettoyer = (el) => {
+  for (const a of [...el.attributes]) {
+    if (/^(x-|hx-|id$|name$|for$|popover)/.test(a.name)) el.removeAttribute(a.name);
+  }
+};
+document.addEventListener("htmx:beforeSwap", (e) => {
+  const historique = document.getElementById("historique");
+  if (!historique || e.detail.target.id !== "scene" || !e.detail.shouldSwap) return;
+  for (const bulle of e.detail.target.querySelectorAll(".bulle:not([hidden])")) {
+    clearInterval(bulle._minuteur);
+    const copie = bulle.cloneNode(true);
+    [copie, ...copie.querySelectorAll("*")].forEach(nettoyer);
+    copie.classList.remove("is-typing");
+    copie.classList.add("is-done");
+    passer(copie, true);
+    historique.append(copie);
+  }
+});
 document.addEventListener("htmx:afterRequest", () => document.body.classList.remove("attend"));
 
 document.addEventListener("alpine:init", () => {
@@ -88,13 +131,15 @@ document.addEventListener("alpine:init", () => {
     },
     montrer(i) {
       this.index = i;
+      // Une bulle data-efface ouvre une nouvelle conversation : ce qui précède disparaît.
+      const debut = this.bulles.findLastIndex((b, k) => k <= i && b.hasAttribute("data-efface"));
+      if (debut >= 0) document.getElementById("historique")?.replaceChildren();
       this.bulles.forEach((b, k) => {
-        b.hidden = k !== i;
+        b.hidden = k > i || k < debut;
+        passer(b, k < i);
       });
       ecrireBulle(this.bulles[i]);
-      // Une bulle plus haute que l'écran se lit depuis son début ; Coach est en dessous, on y descend en défilant.
-      const defile = this.$el.closest(".defile");
-      if (defile) defile.scrollTop = 0;
+      descendre(this.bulles[i]);
     },
     // Clic dans la bulle : termine le texte, ou passe à la suivante s'il y a une flèche.
     avancer(event) {
