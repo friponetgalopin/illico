@@ -23,7 +23,7 @@
     --color-rose: #f4c4cf;
     --color-lavande: #c6bde6;
     --color-crepuscule: #7f86c4;   /* coins du haut */
-    --color-haut: #bdb6e2;         /* haut de l'écran au centre : barre de Safari, fond de page */
+    --color-haut: #bdb6e2;         /* haut de l'écran au centre : barre d'état, theme-color */
     --color-piste: #1f6bff;        /* bleu piste : action, fond autour du cadre */
     --color-piste-fonce: #1450c8;
     --color-piste-clair: #e6eeff;

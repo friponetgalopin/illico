@@ -21,7 +21,9 @@
     background: var(--ciel);
     padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   }
-  body { background: var(--color-haut); } /* sous la barre d'état et au rebond du défilement */
+  /* Fond de page blanc comme le bas du ciel : Safari le montre sous sa barre d'adresse, en bas. Le haut, lui,
+     est couvert par l'écran (fixé sous l'heure) et la barre du haut prend theme-color. */
+  body { background: var(--color-fond); } /* sous la barre d'état et au rebond du défilement */
   /* Ordinateur : le cadre du téléphone au centre, sur le bleu piste. */
   @media (min-width: 48rem) {
     body { display: grid; place-items: center; min-height: 100svh; background: var(--color-piste); }
