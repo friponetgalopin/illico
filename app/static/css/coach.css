@@ -16,6 +16,9 @@
       /* Tout en haut, une bande verticale qui part de la couleur de la barre d'état (heure, batterie) : le
          raccord est le même au centre et sur les bords. */
       linear-gradient(var(--color-haut) env(safe-area-inset-top), transparent calc(env(safe-area-inset-top) + 9rem)),
+      /* Pareil en bas, vers le blanc du fond de page que Safari montre sous sa barre d'adresse. */
+      linear-gradient(to top, var(--color-fond) env(safe-area-inset-bottom),
+        transparent calc(env(safe-area-inset-bottom) + 9rem)),
       radial-gradient(160% 125% at 50% 100%, var(--color-fond) 16%, var(--color-horizon) 28%,
         var(--color-peche) 44%, var(--color-rose) 59%, var(--color-lavande) 77%, var(--color-crepuscule) 100%);
     background: var(--ciel);

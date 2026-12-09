@@ -29,6 +29,7 @@ Format d'une entrée :
   `--color-haut` : Safari reprenait sa couleur pour la barre et la gardait au retour en portrait.
 - Fait : fond de page (`body`) en blanc : Safari le montrait sous sa barre d'adresse en bas (capture d'Eliott).
   Le haut reste couvert par l'écran fixe et `theme-color`.
+- Fait : bande verticale en bas aussi (blanc → transparent sur 9 rem), même raccord que le haut.
 
 ## 2026-12-09 — Retouches : bas blanc, blocs à contour, fondu en calque (Claude)
 
