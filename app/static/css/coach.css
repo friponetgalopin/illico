@@ -22,17 +22,14 @@
   .defile {
     position: absolute; inset: 0; z-index: 0; display: flex; flex-direction: column-reverse;
     overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
+    /* Pas de bandeau : l'historique s'efface en montant, sous la pastille du menu. */
+    mask-image: linear-gradient(transparent calc(env(safe-area-inset-top) + 3.75rem),
+      #000 calc(env(safe-area-inset-top) + var(--entete)));
   }
   .fil {
     display: flex; flex-direction: column;
     padding: calc(env(safe-area-inset-top) + var(--entete)) var(--space-4)
       calc(env(safe-area-inset-bottom) + var(--space-2));
-  }
-  /* En-tête blanc plein, puis fondu vers le fond. */
-  .ecran::after {
-    content: ""; position: absolute; z-index: 1; inset: 0 0 auto; pointer-events: none;
-    height: calc(env(safe-area-inset-top) + var(--entete) + var(--space-5));
-    background: linear-gradient(var(--color-fond) calc(100% - var(--space-5)), transparent);
   }
   .historique, .sequence { display: flex; flex-direction: column; gap: var(--space-3); }
   .historique:not(:empty) { margin-bottom: var(--space-3); }
@@ -58,11 +55,6 @@
 }
 
 @layer components {
-  .marque {
-    position: absolute; z-index: 2; top: calc(var(--space-3) + env(safe-area-inset-top)); left: var(--space-4);
-    display: flex; align-items: center; height: var(--tap);
-    color: var(--color-encre); font-size: var(--step-2); font-weight: 800;
-  }
   /* Téléphone couché : l'écran ne tient pas, on demande de le redresser (le manifeste fixe le portrait une
      fois l'app installée ; un navigateur ne permet pas de bloquer la rotation). */
   .paysage { display: none; }
@@ -73,15 +65,17 @@
       font-size: var(--step-2); font-weight: 900; text-align: center; text-wrap: balance;
     }
   }
+  /* Le seul élément fixe en haut : une pastille bleue en relief, comme les boutons. */
   .menu-bouton {
-    position: absolute; z-index: 2; top: calc(var(--space-3) + env(safe-area-inset-top)); right: var(--space-3);
-    display: grid; place-items: center; min-width: var(--tap); height: var(--tap); padding: 0 var(--space-2);
-    border: 0; border-radius: var(--radius); background: none; color: var(--color-gris); cursor: pointer;
-    & .icone { width: 1.75rem; height: 1.75rem; }
-    &:hover { color: var(--color-encre); }
+    position: absolute; z-index: 2; top: calc(var(--space-3) + env(safe-area-inset-top)); right: var(--space-4);
+    display: grid; place-items: center; width: 3rem; height: 3rem;
+    border: 0; border-radius: 50%; background: var(--color-piste); color: var(--color-fond); cursor: pointer;
+    box-shadow: 0 var(--tranche) 0 var(--color-piste-fonce);
+    & .icone { width: 1.5rem; height: 1.5rem; }
+    &:active { translate: 0 var(--tranche); box-shadow: none; }
   }
   .menu {
-    inset: auto; top: calc(var(--space-6) + env(safe-area-inset-top));
+    inset: auto; top: calc(var(--space-3) + 3rem + var(--space-3) + env(safe-area-inset-top));
     right: max(var(--space-4), (100vw - var(--cadre)) / 2 + var(--space-4));
     min-width: 14rem; padding: var(--space-2); border: 2px solid var(--color-ligne); border-radius: var(--radius);
     background: var(--color-fond); box-shadow: 0 var(--tranche) 0 var(--color-ligne);

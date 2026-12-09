@@ -17,6 +17,13 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-09 — En-tête : une pastille, plus de titre (Claude)
+
+- Décision (Eliott, proposition E parmi 6, planches dans shots/ non versionné) : plus de titre « One Tap Coach »
+  ni de bandeau en haut. Seul le burger reste, blanc sur un rond bleu en relief (tranche comme les boutons).
+  L'historique s'efface en fondu sous la pastille (`mask-image` sur `.defile`, de 3,75 rem à `--entete` = 7 rem).
+  Le titre reste dans l'onglet et le manifeste. Pages code d'accès et erreur : plus de titre non plus.
+
 ## 2026-12-09 — Défilement sans à-coups : Coach reste en place (Claude)
 
 - Fait : la zone défilante est en `flex-direction: column-reverse` autour d'un seul enfant `.fil` : la pile est
