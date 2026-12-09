@@ -3,8 +3,22 @@
 @layer layout {
   .ecran {
     position: relative; height: 100svh; overflow: hidden;
-    background: radial-gradient(150% 120% at 50% 100%, var(--color-fond) 35%, var(--color-ciel));
+    background: radial-gradient(160% 125% at 50% 100%, var(--color-horizon) 18%, var(--color-peche) 38%,
+      var(--color-rose) 55%, var(--color-lavande) 74%, var(--color-crepuscule) 100%);
     padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  body { background: var(--color-crepuscule); } /* sous la barre d'état et au rebond du défilement */
+  /* Quelques étoiles, en haut seulement. */
+  .ecran::before {
+    content: ""; position: absolute; inset: 0 0 55%; pointer-events: none; opacity: 0.55;
+    background:
+      radial-gradient(1.5px 1.5px at 14% 22%, #fff 99%, transparent),
+      radial-gradient(1px 1px at 31% 9%, #fff 99%, transparent),
+      radial-gradient(1.5px 1.5px at 58% 17%, #fff 99%, transparent),
+      radial-gradient(1px 1px at 72% 34%, #fff 99%, transparent),
+      radial-gradient(2px 2px at 86% 12%, #fff 99%, transparent),
+      radial-gradient(1px 1px at 9% 48%, #fff 99%, transparent),
+      radial-gradient(1px 1px at 44% 41%, #fff 99%, transparent);
   }
   /* Ordinateur : le cadre du téléphone au centre, sur le bleu piste. */
   @media (min-width: 48rem) {
@@ -22,8 +36,10 @@
   .defile {
     position: absolute; inset: 0; z-index: 0; display: flex; flex-direction: column-reverse;
     overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
-    /* Pas de bandeau : l'historique s'efface en montant, sous la pastille du menu. */
-    mask-image: linear-gradient(transparent calc(env(safe-area-inset-top) + 3.75rem),
+    /* Pas de bandeau : l'historique s'efface en montant, très progressivement, jusqu'au haut de l'écran. */
+    mask-image: linear-gradient(rgb(0 0 0 / 0) env(safe-area-inset-top),
+      rgb(0 0 0 / 0.35) calc(env(safe-area-inset-top) + 2.5rem),
+      rgb(0 0 0 / 0.75) calc(env(safe-area-inset-top) + 5.5rem),
       #000 calc(env(safe-area-inset-top) + var(--entete)));
   }
   .fil {

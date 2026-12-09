@@ -17,6 +17,16 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-09 — Ciel de coucher de soleil, barre d'état iPhone (Claude)
+
+- Fait : fond radial du bas vers le haut : horizon #FFF4E8, pêche #FFDCC8, rose #F4C4CF, lavande #C6BDE6,
+  crépuscule #7F86C4 (tokens dans app.css, `--color-ciel` retiré). Sept étoiles en `radial-gradient` sur
+  `.ecran::before`, dans la moitié haute, à 55 % d'opacité, immobiles.
+- Fait : `apple-mobile-web-app-status-bar-style: black-translucent` : dans l'app installée sur iPhone, la page
+  passe sous l'heure et la batterie (écrites en blanc) au lieu d'une barre blanche. `theme-color` et le
+  manifeste passent au crépuscule ; `body` aussi, pour le rebond du défilement.
+- Fait : le fondu de l'historique part du tout en haut et monte par paliers (0 → 35 % → 75 % → 100 % à 7 rem).
+
 ## 2026-12-09 — En-tête : une pastille, plus de titre (Claude)
 
 - Décision (Eliott, proposition E parmi 6, planches dans shots/ non versionné) : plus de titre « One Tap Coach »

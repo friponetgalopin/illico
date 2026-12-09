@@ -17,7 +17,12 @@
     --color-ligne: #dfe4ee;
     --color-voile: #f4f7fc;
     --color-fond: #ffffff;
-    --color-ciel: #bfe0ff;         /* haut de l'écran, au-dessus de Coach */
+    /* Coucher de soleil, de l'horizon (derrière Coach) au haut de l'écran */
+    --color-horizon: #fff4e8;
+    --color-peche: #ffdcc8;
+    --color-rose: #f4c4cf;
+    --color-lavande: #c6bde6;
+    --color-crepuscule: #7f86c4;   /* assez soutenu pour l'heure et la batterie en blanc */
     --color-piste: #1f6bff;        /* bleu piste : action, fond autour du cadre */
     --color-piste-fonce: #1450c8;
     --color-piste-clair: #e6eeff;
