@@ -17,6 +17,14 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-09 — iPhone : l'app ne glisse plus quand on tire vers le bas (Claude)
+
+- Cause (capture d'Eliott) : dans Safari, tirer vers le bas faisait rebondir toute la page ; l'écran glissait et
+  laissait voir le fond de page uni au-dessus. Fait : `.ecran` en `position: fixed; inset: 0` sur téléphone (cadre
+  centré inchangé sur ordinateur), `html, body { overflow: hidden; overscroll-behavior: none }`. Seule la
+  conversation défile. `theme-color`, manifeste et fond de page passent à `--color-haut` #BDB6E2, la teinte
+  réelle du haut de l'écran au centre, pour qu'il n'y ait plus de cassure avec la barre de Safari.
+
 ## 2026-12-09 — Retouches : bas blanc, blocs à contour, fondu en calque (Claude)
 
 - Fait : bas de l'écran blanc (blanc jusqu'à 16 % du rayon, puis horizon) ; pastille du menu décalée

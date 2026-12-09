@@ -1,8 +1,11 @@
 /* L'écran du dialogue : cadre, avatar, bulle de Coach, et ce qu'on met dedans (durée, énergie, séances). */
 
 @layer layout {
+  /* Téléphone : l'écran est cloué au cadre, sous la barre d'état comprise ; la page elle-même ne défile ni ne
+     rebondit (sur iPhone, tirer vers le bas faisait glisser toute l'app). Seule la conversation défile. */
+  html, body { overflow: hidden; overscroll-behavior: none; }
   .ecran {
-    position: relative; height: 100svh; overflow: hidden;
+    position: fixed; inset: 0; overflow: hidden;
     /* Coucher de soleil : blanc derrière Coach, crépuscule en haut, sept étoiles discrètes dans le haut. */
     --etoile: rgb(255 255 255 / 0.55) 99%, transparent;
     --ciel:
@@ -15,12 +18,12 @@
     background: var(--ciel);
     padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   }
-  body { background: var(--color-crepuscule); } /* sous la barre d'état et au rebond du défilement */
+  body { background: var(--color-haut); } /* sous la barre d'état et au rebond du défilement */
   /* Ordinateur : le cadre du téléphone au centre, sur le bleu piste. */
   @media (min-width: 48rem) {
     body { display: grid; place-items: center; min-height: 100svh; background: var(--color-piste); }
     .ecran {
-      width: var(--cadre); height: min(100svh - 4rem, 58rem);
+      position: relative; inset: auto; width: var(--cadre); height: min(100svh - 4rem, 58rem);
       border-radius: var(--radius-ecran); box-shadow: 0 0.5rem 0 var(--color-piste-fonce);
     }
   }

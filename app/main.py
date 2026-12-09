@@ -137,7 +137,7 @@ def manifest():
         "display": "standalone",
         "orientation": "portrait",
         "background_color": "#ffffff",
-        "theme_color": "#7f86c4",
+        "theme_color": "#bdb6e2",
         "icons": icons,
     }
     return JSONResponse(data, media_type="application/manifest+json")
