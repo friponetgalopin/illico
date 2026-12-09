@@ -17,6 +17,17 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-09 — Retouches : bas blanc, blocs à contour, fondu en calque (Claude)
+
+- Fait : bas de l'écran blanc (blanc jusqu'à 16 % du rayon, puis horizon) ; pastille du menu décalée
+  (1 rem du haut, 1,5 rem de la droite).
+- Fait : étapes de la séance sans barre à gauche : contour 2 px et fond très légèrement teintés de la couleur
+  d'intensité (`color-mix`). Échauffement, récupérations et retour au calme en vert (`is-calme`, posé dans le
+  gabarit : première, dernière, ou nom commençant par « récup »), le reste à la couleur du type de séance.
+- Fait : le fondu en haut n'est plus un masque sur `.defile` (il se voyait mal et Safari le perdait à l'ouverture
+  du menu) mais un calque `.ecran::after` qui repeint le même ciel (`--ciel`, étoiles comprises), plein jusqu'à
+  2,5 rem puis transparent à `--entete`.
+
 ## 2026-12-09 — Ciel de coucher de soleil, barre d'état iPhone (Claude)
 
 - Fait : fond radial du bas vers le haut : horizon #FFF4E8, pêche #FFDCC8, rose #F4C4CF, lavande #C6BDE6,

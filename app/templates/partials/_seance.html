@@ -4,7 +4,7 @@
                 else seance.titre ~ ", " ~ seance.duree_min ~ " min. Au boulot.") %}
   <ol class="etapes carte-{{ seance.type }}">
     {% for e in etapes %}
-    <li class="etape">
+    <li class="etape{% if loop.first or loop.last or e.nom.lower().startswith('récup') %} is-calme{% endif %}">
       <div class="etape-tete">
         <span class="etape-nom">{{ e.nom }}</span>
         {% if e.repetitions > 1 %}<span class="badge-reps">{{ icone("boucle") }}× {{ e.repetitions }}</span>{% endif %}
