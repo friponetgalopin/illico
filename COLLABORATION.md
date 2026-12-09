@@ -24,6 +24,9 @@ Format d'une entrée :
   centré inchangé sur ordinateur), `html, body { overflow: hidden; overscroll-behavior: none }`. Seule la
   conversation défile. `theme-color`, manifeste et fond de page passent à `--color-haut` #BDB6E2, la teinte
   réelle du haut de l'écran au centre, pour qu'il n'y ait plus de cassure avec la barre de Safari.
+- Fait : bande verticale en haut du ciel (`--color-haut` → transparent sur 9 rem) : le raccord avec la barre
+  d'état est le même au centre et sur les bords. Le message « téléphone couché » passe de bleu piste à
+  `--color-haut` : Safari reprenait sa couleur pour la barre et la gardait au retour en portrait.
 
 ## 2026-12-09 — Retouches : bas blanc, blocs à contour, fondu en calque (Claude)
 

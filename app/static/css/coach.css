@@ -13,6 +13,9 @@
       radial-gradient(1.5px 1.5px at 58% 8%, var(--etoile)), radial-gradient(1px 1px at 72% 15%, var(--etoile)),
       radial-gradient(2px 2px at 86% 6%, var(--etoile)), radial-gradient(1px 1px at 9% 21%, var(--etoile)),
       radial-gradient(1px 1px at 44% 18%, var(--etoile)),
+      /* Tout en haut, une bande verticale qui part de la couleur de la barre d'état (heure, batterie) : le
+         raccord est le même au centre et sur les bords. */
+      linear-gradient(var(--color-haut) env(safe-area-inset-top), transparent calc(env(safe-area-inset-top) + 9rem)),
       radial-gradient(160% 125% at 50% 100%, var(--color-fond) 16%, var(--color-horizon) 28%,
         var(--color-peche) 44%, var(--color-rose) 59%, var(--color-lavande) 77%, var(--color-crepuscule) 100%);
     background: var(--ciel);
@@ -80,7 +83,7 @@
   @media (orientation: landscape) and (max-height: 30rem) and (pointer: coarse) {
     .paysage {
       position: fixed; z-index: 10; inset: 0; display: grid; place-items: center; padding: var(--space-5);
-      background: var(--color-piste); color: var(--color-fond);
+      background: var(--color-haut); color: var(--color-encre); /* Safari garde cette couleur pour sa barre */
       font-size: var(--step-2); font-weight: 900; text-align: center; text-wrap: balance;
     }
   }
