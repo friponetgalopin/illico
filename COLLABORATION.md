@@ -17,6 +17,16 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-09 — Défilement sans à-coups : Coach reste en place (Claude)
+
+- Fait : la zone défilante est en `flex-direction: column-reverse` autour d'un seul enfant `.fil` : la pile est
+  ancrée en bas, ce qui grandit (nouvelle bulle, widgets qui apparaissent, points d'attente) pousse l'historique
+  vers le haut au lieu de faire descendre Coach. `scrollTop` vaut 0 en bas et devient négatif en remontant.
+- Fait : une nouvelle bulle grandit depuis 0 (ou depuis la hauteur des points « Coach écrit… ») en 320 ms ; une
+  bulle qu'on quitte en revenant en arrière rétrécit avant d'être cachée. Plus de second défilement après coup.
+- Vérifié image par image (Chromium, 390×640) : Coach à la même position au pixel près pendant chaque
+  transition, l'historique monte en 12 à 35 images.
+
 ## 2026-12-09 — Historique de la conversation, fond ciel, en-tête blanc (Claude)
 
 - Fait : les bulles déjà dites restent au-dessus de la bulle en cours, grisées (`grayscale` + 50 %) et inertes

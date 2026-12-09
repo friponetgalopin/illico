@@ -6,21 +6,23 @@
   <p class="marque">{{ config.TITLE }}</p>
   <p class="paysage" role="alert">Remets ton téléphone droit, Coach parle en vertical.</p>
   <div class="defile">
-    <main class="scene">
-      <form method="post" action="/code" class="sequence" x-data="sequence">
-        {% call bulle(erreur or "Le code d'accès ?") %}
-        <input type="hidden" name="next" value="{{ next }}">
-        <label class="champ">
-          <span class="visually-hidden">Code d'accès</span>
-          <input name="code" value="{{ code or '' }}" maxlength="12" data-focus
-                 autocomplete="one-time-code" inputmode="text" autocapitalize="characters" spellcheck="false"
-                 {% if erreur %}aria-invalid="true"{% endif %}>
-        </label>
-        <button class="btn" type="submit">Entrer</button>
-        {% endcall %}
-      </form>
-    </main>
-    {% include "partials/_avatar.html" %}
+    <div class="fil">
+      <main class="scene">
+        <form method="post" action="/code" class="sequence" x-data="sequence">
+          {% call bulle(erreur or "Le code d'accès ?") %}
+          <input type="hidden" name="next" value="{{ next }}">
+          <label class="champ">
+            <span class="visually-hidden">Code d'accès</span>
+            <input name="code" value="{{ code or '' }}" maxlength="12" data-focus
+                   autocomplete="one-time-code" inputmode="text" autocapitalize="characters" spellcheck="false"
+                   {% if erreur %}aria-invalid="true"{% endif %}>
+          </label>
+          <button class="btn" type="submit">Entrer</button>
+          {% endcall %}
+        </form>
+      </main>
+      {% include "partials/_avatar.html" %}
+    </div>
   </div>
 </div>
 {% endblock %}

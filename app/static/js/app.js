@@ -33,9 +33,6 @@ function finirBulle(bulle) {
       ],
       { duration: 380, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" },
     );
-    agrandir.finished.then(() => descendre(bulle), () => {});
-  } else if (apres > avant + 1) {
-    descendre(bulle);
   }
   // data-focus : le champ à remplir tout de suite (code d'accès) ; sinon la flèche ou le premier bouton.
   const cible = bulle.querySelector(".bulle-suite [data-focus], .bulle-suivant, .bulle-suite .btn");
@@ -49,14 +46,37 @@ function passer(bulle, oui) {
 }
 
 // Fait voir la bulle en cours : le bas de la conversation, ou son début si elle est plus haute que l'écran.
+// La pile est en column-reverse : scrollTop vaut 0 tout en bas et devient négatif en remontant.
 function descendre(el) {
   const defile = el.closest(".defile");
   if (!defile) return;
-  const sousEntete = defile.getBoundingClientRect().top + parseFloat(getComputedStyle(defile).paddingTop);
+  const fil = defile.firstElementChild;
+  const sousEntete = defile.getBoundingClientRect().top + parseFloat(getComputedStyle(fil).paddingTop);
   const haut = defile.scrollTop + el.getBoundingClientRect().top - sousEntete;
-  const top = Math.min(defile.scrollHeight - defile.clientHeight, haut);
-  defile.scrollTo({ top, behavior: mouvementReduit() ? "auto" : "smooth" });
+  defile.scrollTo({ top: Math.min(0, haut), behavior: mouvementReduit() ? "auto" : "smooth" });
 }
+
+// Apparition et disparition en douceur : la hauteur va de `depuis` à la hauteur réelle (ou l'inverse). La pile
+// étant ancrée en bas, c'est l'historique qui monte ou descend, jamais Coach.
+const GLISSE = { duration: 320, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" };
+const ecrase = { paddingTop: "0px", paddingBottom: "0px", borderTopWidth: "0px", borderBottomWidth: "0px" };
+function grandir(el, depuis = 0) {
+  if (mouvementReduit()) return;
+  const h = el.offsetHeight;
+  const debut = depuis ? { height: `${depuis}px` } : { height: "0px", ...ecrase };
+  el.animate([{ ...debut, opacity: 0, overflow: "hidden" }, { height: `${h}px`, opacity: 1, overflow: "hidden" }], GLISSE);
+}
+function retrecir(el) {
+  if (mouvementReduit() || el.hidden) {
+    el.hidden = true;
+    return;
+  }
+  const h = el.offsetHeight;
+  const fin = { height: "0px", ...ecrase, opacity: 0, overflow: "hidden" };
+  const a = el.animate([{ height: `${h}px`, overflow: "hidden" }, fin], { ...GLISSE, duration: 240 });
+  a.finished.then(() => (el.hidden = true), () => {});
+}
+let depuisAttente = 0; // hauteur des points « Coach écrit… » : la bulle qui les remplace part de là
 
 function ecrireBulle(bulle) {
   const p = bulle.querySelector(".bulle-texte");
@@ -92,7 +112,10 @@ const appInstallee = () =>
 document.addEventListener("htmx:beforeRequest", () => {
   document.body.classList.add("attend");
   const attente = document.getElementById("attente");
-  if (attente) descendre(attente);
+  if (!attente) return;
+  descendre(attente);
+  grandir(attente);
+  depuisAttente = attente.offsetHeight;
 });
 // Avant qu'un nouvel écran remplace la scène, ses bulles visibles passent dans l'historique, copiées sans leurs
 // attributs actifs (Alpine, HTMX) ni identifiants, pour ne rien dupliquer ni déclencher.
@@ -127,6 +150,7 @@ document.addEventListener("alpine:init", () => {
         this.peutInstaller = true;
       });
       this.bulles = Array.from(this.$el.querySelectorAll(".bulle"));
+      this.bulles.forEach((b) => (b.hidden = true));
       this.montrer(0);
     },
     montrer(i) {
@@ -134,10 +158,15 @@ document.addEventListener("alpine:init", () => {
       // Une bulle data-efface ouvre une nouvelle conversation : ce qui précède disparaît.
       const debut = this.bulles.findLastIndex((b, k) => k <= i && b.hasAttribute("data-efface"));
       if (debut >= 0) document.getElementById("historique")?.replaceChildren();
+      const nouvelle = this.bulles[i].hidden;
       this.bulles.forEach((b, k) => {
-        b.hidden = k > i || k < debut;
+        b.getAnimations().forEach((a) => a.cancel());
+        if (k > i) retrecir(b);
+        else b.hidden = k < debut;
         passer(b, k < i);
       });
+      if (nouvelle) grandir(this.bulles[i], depuisAttente);
+      depuisAttente = 0;
       ecrireBulle(this.bulles[i]);
       descendre(this.bulles[i]);
     },
