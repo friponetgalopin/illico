@@ -2,7 +2,8 @@
 <form class="sequence" x-data="sequence" hx-post="/demande" hx-target="#scene">
   {% include "partials/_installer.html" %}
   {% if note %}{{ bulle(note, suivant=True) }}{% endif %}
-  {% call bulle("Combien de temps devant toi ?") %}
+  {% call bulle("Hello " ~ athlete.prenom ~ ", combien de temps devant toi ?" if athlete and athlete.prenom
+              else "Combien de temps devant toi ?") %}
   <div class="duree" x-data="duree" data-minutes="{{ minutes }}">
     <button type="button" class="btn btn-rond" x-on:click="moins" aria-label="Retirer 10 minutes">−</button>
     <div class="duree-valeur">

@@ -110,7 +110,7 @@ def test_objectifs(connecte, conn):
     r = connecte.post("/objectifs", data={"texte": "  "}, headers={"HX-Request": "true"})
     assert "Écris au moins une phrase" in r.text and "<html" not in r.text
     r = connecte.post("/objectifs", data={"texte": "Semi sous 1:30."}, headers={"HX-Request": "true"})
-    assert "Combien de temps" in r.text
+    assert "Hello Eliott, combien de temps devant toi" in r.text
     assert conn.execute("SELECT objectifs FROM athlete").fetchone()[0] == "Semi sous 1:30."
 
 
