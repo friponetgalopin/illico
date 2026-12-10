@@ -45,6 +45,22 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
 
 ## Pistes long terme
 
+- [ ] [L] Traduire l'interface et les réponses du coach en plusieurs langues (anglais d'abord) : textes des
+  gabarits sortis dans un catalogue, langue du navigateur par défaut, langue demandée au modèle dans le prompt ;
+  les noms d'énergie (« Mou du genou »…) sont à réécrire, pas à traduire (idée)
+
+### Hevy pour la muscu (évalué le 2026-12-10, rien de fait)
+
+API publique `api.hevyapp.com` : lire les séances (avec un flux des changements depuis une date), créer des
+séances et des routines. Pas d'OAuth : chaque personne doit avoir Hevy Pro, créer une clé dans hevy.com
+(Settings → Developer) et la coller chez nous. Même question que pour les montres : une deuxième source à côté de
+Strava (les séances Hevy peuvent déjà remonter sur Strava en « WeightTraining »).
+
+- [ ] [S] Lire les séances de muscu depuis Strava (sport_type WeightTraining) pour que le coach en tienne compte,
+  sans nouvel accès (idée)
+- [ ] [M] Envoyer une séance de renfo proposée par le coach comme routine Hevy (clé personnelle à stocker
+  chiffrée, Pro obligatoire) (idée)
+
 ### Montres : lire et envoyer les séances (évalué le 2026-12-10, rien de fait)
 
 À discuter d'abord : aujourd'hui Strava est l'unique source de ce qui a été fait. Lire une montre en direct en
