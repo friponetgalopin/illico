@@ -176,6 +176,8 @@
   .strava-attente { font-weight: 700; color: var(--color-gris); }
 
   /* ——— installer l'app ——— */
+  /* L'enveloppe ne compte pas dans la pile : vide à l'écran, elle ajoutait un écart sous la bulle (pointe décollée). */
+  .installer { display: contents; }
   .installer-etape {
     font-size: var(--step-1); font-weight: 700; line-height: 1.5;
     & .icone { display: inline; width: 1.3em; height: 1.3em; vertical-align: -0.3em; color: var(--color-piste); }
