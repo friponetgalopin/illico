@@ -17,6 +17,21 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-10 — Projet renommé illico, domaine illico.ebgn.fr (Claude)
+
+- Contexte : Eliott a renommé le dépôt (friponetgalopin/illico) et changé nom et URLs de l'app côté Strava. Le
+  nom du dépôt est le nom du projet sur le VPS (utilisateur, données, services, sous-domaine) : le déploiement
+  suivant crée un projet `illico` neuf, base vide, `/home/illico/env` vide, à côté de `onetapcoach` qui tourne.
+- Fait : préfixe des variables `ILLICO_`, base `illico.sqlite3`, commande `uv run illico`, paquet `illico`
+  (uv.lock refait), docs et README. Domaine par défaut `illico.ebgn.fr` (DNS joker, rien à faire).
+- Migration à faire une fois sur le VPS (commandes données dans la conversation) : arrêter les deux, copier la
+  base `onetapcoach.sqlite3` → `/home/illico/data/illico.sqlite3` (sans les -wal/-shm de la base neuve), copier
+  `/home/onetapcoach/env` en renommant le préfixe, relancer illico ; arrêter et désactiver les services et le
+  timer `onetapcoach`, remplacer `/etc/caddy/sites/onetapcoach.caddy` par une redirection vers illico.ebgn.fr.
+  `/home/onetapcoach` gardé en sauvegarde.
+- Conséquences : cookies liés au domaine, donc code d'accès à retaper et Strava à reconnecter une fois (l'athlète
+  et ses objectifs sont retrouvés). L'app installée sur l'écran d'accueil est à réinstaller depuis illico.ebgn.fr.
+
 ## 2026-12-10 — L'app s'appelle Illico (Claude)
 
 - Décision (Eliott) : nom « Illico » (« tout de suite »), dépôt de marque vu plus tard. Changé : `config.TITLE`

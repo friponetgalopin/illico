@@ -1,6 +1,6 @@
 """Faux Strava : mêmes chemins, mêmes champs et mêmes unités que l'API v3, pour un seul athlète.
 
-Utilisé tant que ONETAPCOACH_STRAVA_CLIENT_ID est vide. Les flux sont générés seconde par seconde à partir d'un
+Utilisé tant que ILLICO_STRAVA_CLIENT_ID est vide. Les flux sont générés seconde par seconde à partir d'un
 plan (durée, allure, FC visée), avec du bruit, pour que le découpage travaille sur des données réalistes.
 """
 

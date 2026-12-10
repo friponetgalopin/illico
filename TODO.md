@@ -19,7 +19,7 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
 - [x] [M] Faux Strava (mêmes formats que l'API) + doc docs/STRAVA.md
 - [x] [M] Agent OpenRouter : sortie au format imposé (JSON schema), contexte + 3 séances
 - [x] [L] Écran dialogue : avatar Rive, bulle qui s'écrit, formulaires dans les bulles
-- [x] [XS] Poser ONETAPCOACH_OPENROUTER_KEY dans /home/onetapcoach/env sur le VPS (sans elle, Coach répond par une erreur)
+- [x] [XS] Poser ILLICO_OPENROUTER_KEY dans /home/illico/env sur le VPS (sans elle, Coach répond par une erreur)
 - [ ] [S] Brancher le vrai Strava (docs/STRAVA.md) et vérifier les formats réels contre le faux
 - [ ] [XS] Vérifier l'adresse de l'hébergeur dans les mentions légales
 

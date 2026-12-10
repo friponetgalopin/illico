@@ -1,4 +1,4 @@
-"""CLI de prod : `uv run onetapcoach serve|init|code`. stack-deploy lance `init` à chaque déploiement."""
+"""CLI de prod : `uv run illico serve|init|code`. stack-deploy lance `init` à chaque déploiement."""
 
 import argparse
 import sys
@@ -7,7 +7,7 @@ from app import acces, config, db, strava, sync
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(prog="onetapcoach")
+    parser = argparse.ArgumentParser(prog="illico")
     sub = parser.add_subparsers(dest="cmd", required=True)
     serve = sub.add_parser("serve", help="lance le serveur")
     serve.add_argument("--host", default=config.HOST)

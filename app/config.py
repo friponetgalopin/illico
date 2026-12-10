@@ -1,14 +1,14 @@
-"""Configuration : uniquement des variables d'environnement ONETAPCOACH_*, avec des défauts pour le dev.
+"""Configuration : uniquement des variables d'environnement ILLICO_*, avec des défauts pour le dev.
 
 En prod, stack-deploy les pose dans l'unité systemd (DATA_DIR, PORT, BASE_URL) ;
-les secrets applicatifs vont dans /home/onetapcoach/env (voir la référence deploy du skill).
+les secrets applicatifs vont dans /home/illico/env (voir la référence deploy du skill).
 """
 
 import os
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-PREFIX = "ONETAPCOACH_"
+PREFIX = "ILLICO_"
 
 
 def env(name: str, default: str = "") -> str:
@@ -17,7 +17,7 @@ def env(name: str, default: str = "") -> str:
 
 TITLE = "Illico"
 DATA_DIR = Path(env("DATA_DIR", "data"))
-DB_PATH = DATA_DIR / "onetapcoach.sqlite3"
+DB_PATH = DATA_DIR / "illico.sqlite3"
 HOST = env("HOST", "127.0.0.1")
 PORT = int(env("PORT", "8000"))
 BASE_URL = env("BASE_URL", f"http://localhost:{PORT}")

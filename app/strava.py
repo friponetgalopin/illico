@@ -1,4 +1,4 @@
-"""Client Strava (OAuth et lectures). Sans ONETAPCOACH_STRAVA_CLIENT_ID, tout passe par app/strava_faux.py."""
+"""Client Strava (OAuth et lectures). Sans ILLICO_STRAVA_CLIENT_ID, tout passe par app/strava_faux.py."""
 
 import logging
 import secrets

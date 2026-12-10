@@ -1,6 +1,6 @@
 # Brancher l'API Strava
 
-Tant que `ONETAPCOACH_STRAVA_CLIENT_ID` n'est pas posé, l'application utilise un faux Strava qui renvoie les mêmes
+Tant que `ILLICO_STRAVA_CLIENT_ID` n'est pas posé, l'application utilise un faux Strava qui renvoie les mêmes
 formats JSON que la vraie API (mêmes champs, mêmes unités). Pour passer au vrai : les étapes ci-dessous, rien à
 changer dans le code.
 
@@ -13,9 +13,9 @@ Sur https://www.strava.com/settings/api, connecté avec ton compte :
 | Application Name | Illico (ne doit pas contenir « Strava ») |
 | Category | Training |
 | Club | vide |
-| Website | `https://onetapcoach.ebgn.fr` |
+| Website | `https://illico.ebgn.fr` |
 | Application Description | Propose trois séances de course adaptées à tes dernières sorties. |
-| **Authorization Callback Domain** | `onetapcoach.ebgn.fr` — le domaine seul : ni `https://`, ni chemin, ni `/` final |
+| **Authorization Callback Domain** | `illico.ebgn.fr` — le domaine seul : ni `https://`, ni chemin, ni `/` final |
 | Icône | `app/static/icons/icon-512.png` |
 
 Strava accepte aussi `localhost` comme domaine de retour, quel que soit le domaine déclaré : le même compte marche
@@ -23,8 +23,8 @@ en dev (`http://localhost:8000`).
 
 Une fois créée, la page affiche :
 
-- **Client ID** (un nombre) → `ONETAPCOACH_STRAVA_CLIENT_ID`
-- **Client Secret** → `ONETAPCOACH_STRAVA_CLIENT_SECRET`
+- **Client ID** (un nombre) → `ILLICO_STRAVA_CLIENT_ID`
+- **Client Secret** → `ILLICO_STRAVA_CLIENT_SECRET`
 - « Your Access Token » / « Your Refresh Token » : inutiles ici (ils n'ont que le droit `read`, pas les activités).
 
 Une nouvelle application est en « Single Player Mode » : seul ton compte peut s'y connecter (capacité d'un
@@ -37,7 +37,7 @@ mention « Powered by Strava »).
 Les secrets applicatifs ne passent jamais par GitHub (STACK.md §13). En PowerShell, une seule commande :
 
 ```powershell
-ssh root@onetapcoach.ebgn.fr "printf 'ONETAPCOACH_STRAVA_CLIENT_ID=%s\nONETAPCOACH_STRAVA_CLIENT_SECRET=%s\n' 'TON_ID' 'TON_SECRET' >> /home/onetapcoach/env && systemctl restart 'onetapcoach@*'"
+ssh root@illico.ebgn.fr "printf 'ILLICO_STRAVA_CLIENT_ID=%s\nILLICO_STRAVA_CLIENT_SECRET=%s\n' 'TON_ID' 'TON_SECRET' >> /home/illico/env && systemctl restart 'illico@*'"
 ```
 
 ## 3. Le parcours de connexion (OAuth 2)
@@ -46,7 +46,7 @@ ssh root@onetapcoach.ebgn.fr "printf 'ONETAPCOACH_STRAVA_CLIENT_ID=%s\nONETAPCOA
 Bouton « Se connecter avec Strava »
   → le bouton mène droit à Strava (state = jeton de la table liaison, aussi posé en cookie strava_state)
   → https://www.strava.com/oauth/mobile/authorize   (ouvre l'app Strava sur téléphone, sinon le site)
-        ?client_id=…&redirect_uri=https://onetapcoach.ebgn.fr/strava/retour
+        ?client_id=…&redirect_uri=https://illico.ebgn.fr/strava/retour
         &response_type=code&approval_prompt=auto&scope=read,activity:read_all&state=<jeton anti-CSRF>
   → l'athlète accepte
   → GET /strava/retour?code=…&scope=read,activity:read_all&state=…

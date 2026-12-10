@@ -1,7 +1,7 @@
 # Lu par stack-deploy (sur le VPS) à chaque déploiement. Tout est optionnel.
 
 [site]
-# domain = "onetapcoach.ebgn.fr"    # par défaut : <nom du dépôt>.<STACK_DOMAIN du VPS>
+# domain = "illico.ebgn.fr"    # par défaut : <nom du dépôt>.<STACK_DOMAIN du VPS>
 # aliases = ["www.exemple.fr"] # autres domaines servis par le même site (DNS à pointer vers le VPS)
 public = false                 # données personnelles (séances, santé) : pas d'indexation
 
@@ -9,7 +9,7 @@ public = false                 # données personnelles (séances, santé) : pas 
 # [[timer]]
 # name = "rappel"                     # [a-z0-9-]
 # on = "Mon..Fri *-*-* 11:30:00"      # syntaxe OnCalendar de systemd, fuseau Europe/Paris
-# run = "notify first"                # → uv run onetapcoach notify first
+# run = "notify first"                # → uv run illico notify first
 
 [[timer]]
 name = "records"                     # remonte l'historique Strava pour trouver les records (app/sync.py)

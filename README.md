@@ -1,6 +1,6 @@
 # Illico
 
-`https://onetapcoach.ebgn.fr` · FastAPI + HTMX + Alpine + SQLite, sans build, mis en ligne par `git push`.
+`https://illico.ebgn.fr` · FastAPI + HTMX + Alpine + SQLite, sans build, mis en ligne par `git push`.
 
 ## Lancer en local
 
@@ -11,8 +11,8 @@ curl -LsSf https://astral.sh/uv/install.sh | sh    # macOS, Linux
 # Windows : powershell -c "irm https://astral.sh/uv/install.ps1 | iex"
 
 uv sync       # dépendances dans .venv
-uv run dev    # http://localhost:8000, rechargement auto (code d'accès : uv run onetapcoach code)
-              # ONETAPCOACH_OPENROUTER_KEY=… pour que Coach réponde ; sans STRAVA_CLIENT_ID, faux Strava
+uv run dev    # http://localhost:8000, rechargement auto (code d'accès : uv run illico code)
+              # ILLICO_OPENROUTER_KEY=… pour que Coach réponde ; sans STRAVA_CLIENT_ID, faux Strava
 ```
 
 La base SQLite est dans `data/`, créé au premier lancement : le supprimer repart de zéro.
