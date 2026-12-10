@@ -23,7 +23,7 @@ def _inserer(conn: sqlite3.Connection, athlete_id: int, detail: dict, streams: d
             detail.get("workout_type"),
             detail["distance"],
             detail["elapsed_time"],
-            detail.get("average_speed"),
+            detail.get("average_speed") or detail["distance"] / max(detail["elapsed_time"], 1),
             detail.get("max_speed"),
             detail.get("average_heartrate"),
             detail.get("max_heartrate"),
@@ -78,7 +78,13 @@ def synchroniser(conn: sqlite3.Connection, athlete: sqlite3.Row) -> int:
             continue
         detail = strava.get(conn, athlete, f"/activities/{a['id']}")
         keys = "time,distance,velocity_smooth,heartrate,moving"
-        streams = strava.get(conn, athlete, f"/activities/{a['id']}/streams", keys=keys, key_by_type="true")
+        # Saisie à la main : pas de flux, Strava renvoie une erreur ; durée, distance et allure suffisent.
+        manuelle = detail.get("manual")
+        streams = (
+            None
+            if manuelle
+            else strava.get(conn, athlete, f"/activities/{a['id']}/streams", keys=keys, key_by_type="true")
+        )
         with db.transaction(conn):
             _inserer(conn, athlete["id"], detail, streams)
         nouvelles += 1

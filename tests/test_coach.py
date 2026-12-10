@@ -230,3 +230,26 @@ def test_tache_records(connecte, conn):
     assert conn.execute("SELECT temps_s FROM record WHERE distance = 'Marathon'").fetchone()[0] == 13560
     assert conn.execute("SELECT COUNT(*) FROM activity WHERE streams_json IS NOT NULL").fetchone()[0] == 10
     assert cli.records(conn) == 0  # idempotent : plus rien à lire
+
+
+def test_course_saisie_a_la_main(connecte, conn, monkeypatch):
+    """Strava refuse les flux d'une course manuelle : la synchro garde durée, distance et allure."""
+    from app import strava, strava_faux, sync
+
+    vraie = strava_faux.get
+    premiere = vraie("/athlete/activities", {})[0]["id"]
+
+    def faux(path, params):
+        if path == f"/activities/{premiere}/streams":
+            raise strava.StravaErreur("Strava a renvoyé une erreur.")
+        r = vraie(path, params)
+        if path == f"/activities/{premiere}":
+            return {k: v for k, v in r.items() if k not in ("laps", "average_speed")} | {"manual": True}
+        return r
+
+    monkeypatch.setattr(strava_faux, "get", faux)
+    conn.execute("DELETE FROM activity WHERE strava_id = ?", (premiere,))
+    athlete = conn.execute("SELECT * FROM athlete").fetchone()
+    sync.synchroniser(conn, athlete)  # ne lève pas
+    a = conn.execute("SELECT * FROM activity WHERE strava_id = ?", (premiere,)).fetchone()
+    assert a["streams_json"] is None and a["vitesse_moy"] == pytest.approx(a["distance_m"] / a["duree_s"])

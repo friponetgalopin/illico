@@ -266,3 +266,9 @@ Format d'une entrée :
 
 - Projet `onetapcoach` initialisé depuis friponetgalopin/boilerplate v1.6.1, domaine `onetapcoach.ebgn.fr`.
 
+
+## 2026-12-10 — Courses saisies à la main
+
+- Strava renvoie une erreur sur les flux d'une course manuelle, ce qui faisait échouer toute la synchro.
+  `sync.synchroniser` ne demande plus les flux quand le détail porte `manual: true` ; la course est gardée avec
+  durée, distance et allure (calculée distance / durée si Strava ne la donne pas), sans déroulé.
