@@ -1,4 +1,4 @@
-# PITCH — OneTapCoach
+# PITCH — Illico
 
 <!-- Une page, écrite par la personne qui porte le projet. Claude ne la modifie pas sans le demander.
      Chaque rubrique en quelques phrases ; un exemple entre parenthèses, à remplacer. -->

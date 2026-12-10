@@ -10,7 +10,7 @@ Sur https://www.strava.com/settings/api, connecté avec ton compte :
 
 | Champ | Valeur |
 |---|---|
-| Application Name | OneTapCoach (ne doit pas contenir « Strava ») |
+| Application Name | Illico (ne doit pas contenir « Strava ») |
 | Category | Training |
 | Club | vide |
 | Website | `https://onetapcoach.ebgn.fr` |

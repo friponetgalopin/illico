@@ -32,4 +32,15 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
 - [ ] [M] Écran « quota atteint » et abonnement (app/quota.py prêt, ACTIF = False)
 - [ ] [S] Découpage par paliers pour les sorties progressives, si elles sont mal décrites au modèle
 
+## SEO et premier affichage (noté le 2026-12-10, rien de fait)
+
+- [ ] [S] Afficher quelque chose dès l'ouverture (Lighthouse : FCP, LCP) — aujourd'hui la 1ʳᵉ bulle est dans le
+  HTML mais invisible jusqu'à ce que app.js et Alpine tapent le texte, et Coach attend le wasm Rive (~1 Mo) :
+  servir la 1ʳᵉ phrase déjà visible (la frappe repart dessus), et poser la tête de Coach en PNG (icône existante)
+  à la place du canvas jusqu'au chargement de Rive (idée)
+- [ ] [XS] Vraie meta description + Open Graph (titre, phrase, image = tête de Coach) pour les partages de lien (idée)
+- [ ] [S] Page publique indexable : tout est derrière le code d'accès, un robot ne voit que /code. Le jour de
+  l'ouverture : une page d'accueil lisible sans compte, `robots.txt`, `sitemap.xml` ; d'ici là `noindex` (idée)
+- [ ] [XS] Mesurer : Lighthouse mobile sur /code et / avec un cookie d'accès, noter les scores ici (idée)
+
 ## Pistes long terme

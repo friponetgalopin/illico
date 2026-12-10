@@ -7,12 +7,12 @@
   <button class="menu-bouton" type="button" popovertarget="menu" aria-label="Menu">{{ icone("menu") }}</button>
   <nav id="menu" class="menu" popover>
     {% if athlete %}
-    <button type="button" hx-get="/partials/question" hx-target="#scene" popovertarget="menu" popovertargetaction="hide">Recommencer</button>
-    <button type="button" hx-get="/partials/objectifs" hx-target="#scene" popovertarget="menu" popovertargetaction="hide">Modifier mes objectifs</button>
-    <button type="button" hx-get="/partials/mentions" hx-target="#scene" popovertarget="menu" popovertargetaction="hide">Mentions légales</button>
-    <button type="button" class="menu-danger" hx-get="/partials/deconnexion" hx-target="#scene" popovertarget="menu" popovertargetaction="hide">Déconnecter Strava</button>
+    <button type="button" hx-get="/partials/question" hx-target="#scene" popovertarget="menu" popovertargetaction="hide">{{ icone("recommencer") }}Recommencer</button>
+    <button type="button" hx-get="/partials/objectifs" hx-target="#scene" popovertarget="menu" popovertargetaction="hide">{{ icone("objectifs") }}Mes objectifs</button>
+    <button type="button" hx-get="/partials/mentions" hx-target="#scene" popovertarget="menu" popovertargetaction="hide">{{ icone("mentions") }}Mentions légales</button>
+    <button type="button" class="menu-danger" hx-get="/partials/deconnexion" hx-target="#scene" popovertarget="menu" popovertargetaction="hide">{{ icone("deconnecter") }}Déconnecter Strava</button>
     {% else %}
-    <button type="button" hx-get="/partials/mentions" hx-target="#scene" popovertarget="menu" popovertargetaction="hide">Mentions légales</button>
+    <button type="button" hx-get="/partials/mentions" hx-target="#scene" popovertarget="menu" popovertargetaction="hide">{{ icone("mentions") }}Mentions légales</button>
     {% endif %}
   </nav>
 

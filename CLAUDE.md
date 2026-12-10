@@ -1,4 +1,4 @@
-# CLAUDE.md — OneTapCoach (`onetapcoach`)
+# CLAUDE.md — Illico (`onetapcoach`)
 
 Projet créé depuis `friponetgalopin/boilerplate`. Nous sommes deux, et nous travaillons par semaines :
 l'une construit un prototype, la suivante l'autre personne l'utilise et écrit ses retours.

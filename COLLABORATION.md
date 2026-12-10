@@ -17,6 +17,18 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-10 — L'app s'appelle Illico (Claude)
+
+- Décision (Eliott) : nom « Illico » (« tout de suite »), dépôt de marque vu plus tard. Changé : `config.TITLE`
+  (onglet, manifeste, bulles qui citent le nom, en-tête OpenRouter), README, PITCH, CLAUDE.md, pyproject,
+  docs/STRAVA.md. Gardé tel quel : identifiants techniques `onetapcoach` (dépôt, domaine, service systemd,
+  préfixe `ONETAPCOACH_` des variables) — les changer demande une migration du VPS. À faire à la main : renommer
+  l'application dans les réglages API de Strava.
+- Fait : menu avec une icône par entrée (recommencer, objectifs, mentions, déconnexion), « Modifier mes
+  objectifs » devient « Mes objectifs ». Exemple d'objectif : « Un premier semi au printemps, trois sorties par
+  semaine. »
+- Noté : pistes SEO et premier affichage dans TODO.md.
+
 ## 2026-12-09 — iPhone : l'app ne glisse plus quand on tire vers le bas (Claude)
 
 - Cause (capture d'Eliott) : dans Safari, tirer vers le bas faisait rebondir toute la page ; l'écran glissait et

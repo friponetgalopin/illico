@@ -113,12 +113,14 @@
     &:popover-open { opacity: 1; transform: none; }
     @starting-style { &:popover-open { opacity: 0; transform: scale(0.9) translateY(-0.5rem); } }
     & button {
-      display: block; width: 100%; min-height: var(--tap); padding: var(--space-2) var(--space-3);
+      display: flex; align-items: center; gap: var(--space-3);
+      width: 100%; min-height: var(--tap); padding: var(--space-2) var(--space-3);
       border: 0; border-radius: calc(var(--radius) - 0.25rem); background: none; text-align: left;
       font-weight: 700; cursor: pointer;
       &:hover { background: var(--color-voile); }
+      & .icone { flex: none; width: 1.25rem; height: 1.25rem; color: var(--color-gris); }
     }
-    & .menu-danger { color: var(--color-tartan-fonce); }
+    & .menu-danger, & .menu-danger .icone { color: var(--color-tartan-fonce); }
   }
 
   /* ——— la bulle ——— */

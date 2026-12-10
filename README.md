@@ -1,4 +1,4 @@
-# OneTapCoach
+# Illico
 
 `https://onetapcoach.ebgn.fr` · FastAPI + HTMX + Alpine + SQLite, sans build, mis en ligne par `git push`.
 
