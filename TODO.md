@@ -44,3 +44,23 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
 - [ ] [XS] Mesurer : Lighthouse mobile sur /code et / avec un cookie d'accès, noter les scores ici (idée)
 
 ## Pistes long terme
+
+### Montres : lire et envoyer les séances (évalué le 2026-12-10, rien de fait)
+
+À discuter d'abord : aujourd'hui Strava est l'unique source de ce qui a été fait. Lire une montre en direct en
+ferait une deuxième. L'envoi vers la montre, lui, ne touche pas à cette règle.
+
+| Marque | Lire les sorties | Envoyer une séance structurée | Accès |
+|---|---|---|---|
+| Garmin | oui (Activity API) | oui (Training API → calendrier Connect → montre) | programme pro gratuit, sur dossier (société, site, politique de confidentialité) ; fermé une partie de 2026, peut-être rouvert : vérifier le portail |
+| Coros | oui | oui (course, vélo, natation, renfo) | Partner API sur dossier, doc privée ; accès libre via MCP mais sans envoi |
+| Polar | oui (AccessLink, 30 derniers jours) | non trouvé | ouvert |
+| Suunto | oui (partenaire) | envoi de sorties FIT terminées seulement | partenaire |
+
+- [ ] [M] Envoyer la séance choisie vers Coros (Partner API, à demander) (idée)
+- [ ] [M] Envoyer la séance choisie vers Garmin (Training API, quand le programme accepte les dossiers) (idée)
+- [ ] [XS] Interface commune : Open Wearables (MIT, Python FastAPI, auto-hébergé) lit Garmin, Polar et Suunto,
+  pas Coros, et n'envoie pas de séances ; chaque accès marque reste à obtenir. Terra (payant) couvre Coros et
+  envoie des séances vers la montre : à chiffrer si on veut plusieurs marques d'un coup (idée)
+- [ ] [S] Lire les sorties depuis une montre plutôt que Strava : seulement si on revient sur la décision
+  « Strava unique source » (idée)
