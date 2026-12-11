@@ -1,7 +1,6 @@
 // Sons de l'interface, synthétisés par Web Audio (aucun fichier à charger) :
 //   tic   → doigt posé sur un bouton
 //   bulle → doigt posé sur Coach
-//   whou  → une bulle a fini de s'écrire
 // Sans latence : le contexte, la réverbération et les bruits sont préparés au chargement ; le navigateur garde le
 // son coupé jusqu'au premier geste, qu'on guette (iOS ne débloque qu'au doigt levé : pointerup/touchend). Un son de
 // geste demandé avant ce réveil est posé à l'instant présent du contexte, figé tant qu'il dort : il part au réveil.
@@ -28,19 +27,7 @@ const Sons = (() => {
   salle.buffer = ir;
   salle.connect(c.destination);
 
-  // Bruit rose (le souffle du whou) et impulsion d'un échantillon (le tic), préparés une fois.
-  const rose = c.createBuffer(1, c.sampleRate * 0.5, c.sampleRate);
-  {
-    const d = rose.getChannelData(0);
-    let b0 = 0, b1 = 0, b2 = 0;
-    for (let i = 0; i < d.length; i++) {
-      const w = Math.random() * 2 - 1;
-      b0 = 0.997 * b0 + w * 0.029591;
-      b1 = 0.985 * b1 + w * 0.032534;
-      b2 = 0.95 * b2 + w * 0.048056;
-      d[i] = (b0 + b1 + b2 + w * 0.05) * 2.5;
-    }
-  }
+  // Impulsion d'un échantillon (le tic), préparée une fois.
   const clic = c.createBuffer(1, 64, c.sampleRate);
   clic.getChannelData(0).set([1, -0.6]);
 
@@ -87,21 +74,6 @@ const Sons = (() => {
       s.connect(f).connect(g);
       s.start(t);
     },
-    // La note monte d'une octave (mi → mi), une harmonique légère, un souffle discret autour.
-    whou(t) {
-      note(t, 330, 660, 0.14, 0.28, 0.16, 0.03);
-      note(t, 660, 1320, 0.14, 0.2, 0.02, 0.03);
-      const n = c.createBufferSource();
-      n.buffer = rose;
-      const f = c.createBiquadFilter();
-      f.type = "bandpass";
-      f.Q.value = 0.8;
-      f.frequency.setValueAtTime(400, t);
-      f.frequency.exponentialRampToValueAtTime(1300, t + 0.16);
-      n.connect(f).connect(voie(t, 0.08, 0.07, 0.2, 0.18));
-      n.start(t);
-      n.stop(t + 0.2);
-    },
   };
 
   const reveiller = () => {
@@ -111,10 +83,7 @@ const Sons = (() => {
     addEventListener(type, reveiller, { capture: true, passive: true });
   }
   return {
-    // siEveille : son qui ne suit pas un geste (bulle écrite au chargement) ; muet tant que le son dort, plutôt
-    // que de partir en retard au premier toucher.
-    jouer(nom, { siEveille = false } = {}) {
-      if (siEveille && c.state !== "running") return;
+    jouer(nom) {
       reveiller();
       SONS[nom](c.currentTime);
     },

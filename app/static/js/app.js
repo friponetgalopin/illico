@@ -23,7 +23,6 @@ function finirBulle(bulle) {
   bulle.classList.remove("is-typing");
   bulle.classList.add("is-done");
   parler(false);
-  Sons.jouer("whou", { siEveille: true });
   // La suite (boutons, formulaire, cartes) vient d'apparaître : la bulle s'agrandit en douceur pour l'accueillir.
   // Si elle était encore en train de s'ouvrir (texte court), on reprend de sa hauteur du moment.
   bulle.getAnimations().forEach((a) => a instanceof CSSAnimation || a.cancel());

@@ -35,6 +35,21 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
 - [ ] [M] Écran « quota atteint » et abonnement (app/quota.py prêt, ACTIF = False)
 - [ ] [S] Découpage par paliers pour les sorties progressives, si elles sont mal décrites au modèle
 
+## Lancement : Coach arrive après le premier message (mesuré le 2026-12-11, rien de fait)
+
+En 4G simulée, sans cache : première bulle à 1,3 s, Coach à ~4 s. Les fichiers Rive se chargent l'un après l'autre :
+rive.js (720 Ko) → après tout le reste, rive.wasm (2,6 Mo, ~1,1 Mo compressé) → seulement ensuite avatar.riv (7 Ko).
+
+- [ ] [S] Attendre Coach avant la première bulle : le dialogue démarre à l'événement « Coach prêt » (onLoad de Rive),
+  ou au bout de 1,5 s au plus pour ne jamais bloquer (idée)
+- [ ] [XS] Charger en parallèle : `<link rel="preload">` de rive.wasm et avatar.riv dans le `<head>` des pages avec
+  Coach ; le wasm partirait à ~0,15 s au lieu de 1,3 s (idée)
+- [ ] [S] Moteur plus léger : `@rive-app/canvas-lite` au lieu de `@rive-app/webgl2` (rendu Canvas 2D, suffisant pour
+  un petit avatar) ; vérifier d'abord que le .riv n'utilise ni texte Rive, ni audio, ni layout, et que le data
+  binding (IsTalking, triggerClick) y fonctionne (idée)
+- [ ] [S] Image de Coach affichée tout de suite (SVG ou PNG du premier état), remplacée par l'animation au onLoad,
+  sans saut : même cadre, même position (idée, recoupe « Afficher quelque chose dès l'ouverture » ci-dessous)
+
 ## SEO et premier affichage (noté le 2026-12-10, rien de fait)
 
 - [ ] [S] Afficher quelque chose dès l'ouverture (Lighthouse : FCP, LCP) — aujourd'hui la 1ʳᵉ bulle est dans le
