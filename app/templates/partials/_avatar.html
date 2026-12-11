@@ -1,4 +1,6 @@
 <div class="avatar" x-data="avatar"
      data-src="{{ static('rive/avatar.riv') }}" data-wasm="{{ static('vendor/rive/rive.wasm') }}">
-  <canvas x-ref="toile" width="320" height="320" role="img" aria-label="Coach, entraîneur de course à pied"></canvas>
+  <canvas x-ref="toile" x-on:click="boing" width="320" height="320" role="img" aria-label="Coach, entraîneur de course à pied"></canvas>
+  <audio id="son-boing" src="{{ static('sounds/boing.wav') }}" preload="auto"></audio>
+  <audio id="son-pop" src="{{ static('sounds/pop.wav') }}" preload="auto"></audio>
 </div>

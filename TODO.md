@@ -8,6 +8,9 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
 
 ## Bugs
 
+- [ ] [XS] Console : « Undefined variable: peutInstaller / sansInstaller » pendant le parcours (Alpine évalue
+  les x-show de la bulle d'installation hors de son composant, sans effet visible) (noté le 2026-12-11)
+
 - [x] [XS] Réexporter avatar.riv sans le filigrane Rive (carré gris « R » puis noir au chargement) (origine : retour du 2026-12-08)
 
 ## Prototype en cours (jusqu'au critère « Fini quand » de PITCH.md)

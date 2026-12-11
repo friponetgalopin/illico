@@ -272,3 +272,11 @@ Format d'une entrée :
 - Strava renvoie une erreur sur les flux d'une course manuelle, ce qui faisait échouer toute la synchro.
   `sync.synchroniser` ne demande plus les flux quand le détail porte `manual: true` ; la course est gardée avec
   durée, distance et allure (calculée distance / durée si Strava ne la donne pas), sans déroulé.
+
+## 2026-12-11 — Sons, texte tapé partout
+
+- Bulle « Et côté énergie ? » (et toute bulle atteinte par un bouton) : le clic sur « Continuer » remontait jusqu'à
+  l'ancienne bulle, dont `avancer` finissait d'un coup le texte de la nouvelle. `avancer` ignore désormais un clic
+  venu d'une autre bulle que celle en cours.
+- Sons dans `static/sounds/` : `pop.wav` à chaque nouvelle bulle (`montrer`), `boing.wav` au clic sur Coach. Deux
+  `<audio>` dans `_avatar.html`, joués par `jouer(id)` ; si le navigateur refuse (pas encore de geste), silence.

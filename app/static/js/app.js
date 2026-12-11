@@ -14,6 +14,14 @@ const parler = (oui) => {
   window.dispatchEvent(new CustomEvent("coach:parle", { detail: oui }));
 };
 
+// Sons : <audio> de _avatar.html. Sans geste de l'utilisateur, le navigateur peut refuser : on se tait.
+function jouer(id) {
+  const son = document.getElementById(id);
+  if (!son) return;
+  son.currentTime = 0;
+  son.play().catch(() => {});
+}
+
 function finirBulle(bulle) {
   clearInterval(bulle._minuteur);
   const avant = bulle.offsetHeight;
@@ -167,7 +175,10 @@ document.addEventListener("alpine:init", () => {
         else b.hidden = k < debut;
         passer(b, k < i);
       });
-      if (nouvelle) grandir(this.bulles[i], depuisAttente);
+      if (nouvelle) {
+        grandir(this.bulles[i], depuisAttente);
+        jouer("son-pop");
+      }
       depuisAttente = 0;
       ecrireBulle(this.bulles[i]);
       descendre(this.bulles[i]);
@@ -175,6 +186,9 @@ document.addEventListener("alpine:init", () => {
     // Clic dans la bulle : termine le texte, ou passe à la suivante s'il y a une flèche.
     avancer(event) {
       const bulle = this.bulles[this.index];
+      // Un bouton (Continuer, Changer le temps…) a déjà changé de bulle : son clic, remonté jusqu'à l'ancienne
+      // bulle, ne doit pas finir d'un coup le texte de la nouvelle.
+      if (event.currentTarget !== bulle) return;
       if (bulle.classList.contains("is-typing")) return finirBulle(bulle);
       if (event.target.closest("button, a, input, textarea, label")) return;
       if (bulle.querySelector(".bulle-suivant")) this.suivante();
@@ -289,6 +303,9 @@ document.addEventListener("alpine:init", () => {
 
   // Avatar Rive : la variable IsTalking du view model bascule entre les boucles « idle » et « talking ».
   Alpine.data("avatar", () => ({
+    boing() {
+      jouer("son-boing");
+    },
     init() {
       if (!window.rive) return;
       rive.RuntimeLoader.setWasmUrl(this.$el.dataset.wasm);
