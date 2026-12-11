@@ -280,3 +280,12 @@ Format d'une entrée :
   venu d'une autre bulle que celle en cours.
 - Sons dans `static/sounds/` : `pop.wav` à chaque nouvelle bulle (`montrer`), `boing.wav` au clic sur Coach. Deux
   `<audio>` dans `_avatar.html`, joués par `jouer(id)` ; si le navigateur refuse (pas encore de geste), silence.
+
+## 2026-12-11 — Sons synthétisés
+
+- Les `.wav` sont retirés. `static/js/sons.js` synthétise trois sons avec Web Audio, choisis à l'oreille sur des
+  pages d'essai : tic (doigt posé sur tout `button`/`.btn`), bulle (doigt posé sur Coach), whou (fin d'écriture
+  d'une bulle, dans `finirBulle`).
+- Latence : contexte, réverbération et bruits préparés au chargement ; sons de geste au `pointerdown` ; le contexte
+  est réveillé au premier geste (iOS : au doigt levé, donc le tout premier tic part ~100 ms plus tard). Le whou
+  d'une bulle écrite avant tout geste est muet plutôt que joué en retard.
