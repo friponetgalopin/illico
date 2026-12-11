@@ -9,6 +9,21 @@
 const VITESSE_MS = 14; // un caractère toutes les 14 ms, ~70 par seconde
 const mouvementReduit = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 let coachParle = false; // lu par l'avatar à son chargement, s'il arrive en pleine phrase
+
+// Le dialogue attend que Coach soit animé, pour qu'il parle dès la première bulle ; jamais plus de 1,5 s.
+let coachPret = false;
+const ATTENTE_COACH_MS = 1500;
+function quandCoachPret(suite) {
+  if (coachPret || !document.querySelector(".avatar")) return suite();
+  let fait = false;
+  const une = () => fait || ((fait = true), suite());
+  window.addEventListener("coach:pret", une, { once: true });
+  setTimeout(une, ATTENTE_COACH_MS);
+}
+function annoncerCoach() {
+  coachPret = true;
+  window.dispatchEvent(new Event("coach:pret"));
+}
 const parler = (oui) => {
   coachParle = oui;
   window.dispatchEvent(new CustomEvent("coach:parle", { detail: oui }));
@@ -153,7 +168,7 @@ document.addEventListener("alpine:init", () => {
       });
       this.bulles = Array.from(this.$el.querySelectorAll(".bulle"));
       this.bulles.forEach((b) => (b.hidden = true));
-      this.montrer(0);
+      quandCoachPret(() => this.montrer(0));
     },
     montrer(i) {
       this.index = i;
@@ -296,7 +311,7 @@ document.addEventListener("alpine:init", () => {
       Sons.jouer("bulle");
     },
     init() {
-      if (!window.rive) return;
+      if (!window.rive) return annoncerCoach(); // l'image fixe reste
       rive.RuntimeLoader.setWasmUrl(this.$el.dataset.wasm);
       rive.RuntimeLoader.setWasmFallbackUrl(this.$el.dataset.wasm); // jamais le CDN par défaut
       const anim = new rive.Rive({
@@ -315,7 +330,15 @@ document.addEventListener("alpine:init", () => {
           window.addEventListener("coach:parle", (e) => {
             if (parle) parle.value = e.detail;
           });
+          // L'image fixe s'efface une fois la première image dessinée (deux images plus tard), sans trou.
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() => {
+              this.$refs.image.hidden = true;
+              annoncerCoach();
+            }),
+          );
         },
+        onLoadError: annoncerCoach,
       });
     },
   }));

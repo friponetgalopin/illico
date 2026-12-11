@@ -1,4 +1,6 @@
+{# L'image fixe (premier état de l'animation) s'affiche tout de suite ; le canvas Rive la recouvre une fois prêt. #}
 <div class="avatar" x-data="avatar"
      data-src="{{ static('rive/avatar.riv') }}" data-wasm="{{ static('vendor/rive/rive.wasm') }}">
+  <img class="avatar-image" x-ref="image" src="{{ static('rive/coach.webp') }}" alt="" width="152" height="152">
   <canvas x-ref="toile" x-on:pointerdown="toucher" width="320" height="320" role="img" aria-label="Coach, entraîneur de course à pied"></canvas>
 </div>

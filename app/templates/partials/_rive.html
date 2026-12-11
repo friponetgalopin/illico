@@ -1,0 +1,5 @@
+{# Coach animé : le moteur et le fichier partent dès le <head>, en parallèle du reste, au lieu d'attendre que
+   rive.js ait fini puis qu'Alpine démarre. Mêmes URL que dans _avatar.html, sinon le navigateur charge deux fois. #}
+<link rel="preload" href="{{ static('vendor/rive/rive.wasm') }}" as="fetch" type="application/wasm" crossorigin>
+<link rel="preload" href="{{ static('rive/avatar.riv') }}" as="fetch" crossorigin>
+<script src="{{ static('vendor/rive/rive.js') }}" defer></script>

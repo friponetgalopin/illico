@@ -289,3 +289,16 @@ Format d'une entrée :
 - Latence : contexte, réverbération et bruits préparés au chargement ; sons de geste au `pointerdown` ; le contexte
   est réveillé au premier geste (iOS : au doigt levé, donc le tout premier tic part ~100 ms plus tard). Le whou
   d'une bulle écrite avant tout geste est muet plutôt que joué en retard.
+
+## 2026-12-11 — Lancement : Coach avant la première bulle
+
+- Plus de son en fin de bulle (retiré de `sons.js` et de `finirBulle`).
+- `partials/_rive.html` (inclus par index, code, erreur) : `<link rel="preload">` de rive.wasm et avatar.riv, qui
+  partent dès le `<head>` au lieu d'attendre rive.js puis Alpine.
+- `rive/coach.webp` (10 Ko) : première image de l'état de repos, rendue par Rive dans Playwright sur fond transparent
+  (script dans le scratchpad, à refaire si avatar.riv change). Affichée tout de suite sous le canvas, masquée deux
+  images après le onLoad de Rive.
+- Le dialogue (`sequence.init`) attend l'événement `coach:pret`, au plus 1,5 s. Sans Rive ou en cas d'erreur de
+  chargement, l'image fixe reste et le dialogue démarre.
+- Mesure en 4G simulée, sans cache : image de Coach à 0,34 s ; le moteur part à 0,12 s au lieu de 1,2 s, mais le
+  débit reste le goulot (2,6 Mo non compressé en local). canvas-lite écarté (rendu flou, dégradés).

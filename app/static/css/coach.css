@@ -74,10 +74,14 @@
     &::before { left: calc(3rem - 2.83px); width: 33.66px; height: 16.83px; background: var(--color-ligne); }
     &::after { left: 3rem; width: 28px; height: 14px; background: var(--color-fond); }
   }
+  /* Pas de bulle affichée (on attend Coach) : pas de pointe seule dans le vide. */
+  .scene:not(:has(.bulle:not([hidden], .bulle-attente)))::before,
+  .scene:not(:has(.bulle:not([hidden], .bulle-attente)))::after { display: none; }
   .avatar {
     flex: none; margin: var(--space-5) 0 0 calc(var(--space-2) - var(--space-4));
-    width: var(--avatar); aspect-ratio: 1;
-    & canvas { width: 100%; height: 100%; }
+    position: relative; width: var(--avatar); aspect-ratio: 1;
+    & canvas { position: relative; width: 100%; height: 100%; }
+    & .avatar-image { position: absolute; inset: 0; width: 100%; height: 100%; }
   }
 }
 

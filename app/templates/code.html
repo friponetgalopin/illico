@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "macros.html" import bulle %}
-{% block vendor %}<script src="{{ static('vendor/rive/rive.js') }}" defer></script>{% endblock %}
+{% block vendor %}{% include "partials/_rive.html" %}{% endblock %}
 {% block body %}
 <div class="ecran">
   <p class="paysage" role="alert">Remets ton téléphone droit, Coach parle en vertical.</p>
