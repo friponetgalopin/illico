@@ -270,9 +270,9 @@
   }
 
   /* ——— séances : la couleur dit l'intensité ——— */
-  .carte-footing, .carte-recuperation, .carte-sortie_longue { --intensite: var(--color-gazon); }
-  .carte-progressif { --intensite: var(--color-chrono-fonce); }
-  .carte-seuil, .carte-fractionne, .carte-cotes { --intensite: var(--color-tartan); }
+  .carte-endurance, .carte-recuperation, .carte-longue, .carte-mobilite { --intensite: var(--color-gazon); }
+  .carte-tempo { --intensite: var(--color-chrono-fonce); }
+  .carte-intervalles { --intensite: var(--color-tartan); }
 
   .cartes { display: grid; gap: var(--space-3); }
   .carte {
@@ -299,7 +299,7 @@
     font-size: var(--step--1); font-weight: 900; line-height: 1.4;
   }
   .carte.is-coach { margin-top: var(--space-2); }
-  .carte-renforcement { --intensite: var(--color-lagon); }
+  .carte-force { --intensite: var(--color-lagon); }
   .carte-repos { --intensite: var(--color-ardoise); }
   .seance-note { font-size: var(--step-0); line-height: 1.4; }
 

@@ -19,6 +19,8 @@ CREATE TABLE IF NOT EXISTS attempt (
 CREATE INDEX IF NOT EXISTS attempt_ip ON attempt(ip, at);
 
 -- Un athlète = un compte Strava. plan/plan_jusqu_au préparent l'abonnement (app/quota.py).
+-- langue : fr, en, de ou es choisie dans les réglages ; NULL = celle du navigateur. attitude : severe, neutre,
+-- encourageant (ton de Coach, app/coach.py).
 CREATE TABLE IF NOT EXISTS athlete (
     id            INTEGER PRIMARY KEY AUTOINCREMENT,
     strava_id     INTEGER NOT NULL UNIQUE,
@@ -28,6 +30,8 @@ CREATE TABLE IF NOT EXISTS athlete (
     expires_at    INTEGER NOT NULL,
     scope         TEXT NOT NULL DEFAULT '',
     objectifs     TEXT,
+    langue        TEXT,
+    attitude      TEXT NOT NULL DEFAULT 'neutre',
     plan          TEXT NOT NULL DEFAULT 'gratuit',
     plan_jusqu_au TEXT,
     scan_page     INTEGER NOT NULL DEFAULT 1,
@@ -35,7 +39,7 @@ CREATE TABLE IF NOT EXISTS athlete (
     created_at    TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
--- Copie des courses lues sur Strava. streams_json : flux brut, gardé pour relancer le découpage,
+-- Copie des activités lues sur Strava, tous sports. streams_json : flux brut, gardé pour relancer le découpage,
 -- jamais envoyé au modèle. NULL pour les anciennes sorties lues seulement pour leurs records.
 CREATE TABLE IF NOT EXISTS activity (
     id           INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -172,6 +176,16 @@ def _migrate(conn: sqlite3.Connection) -> None:
         conn.execute("ALTER TABLE seance_proposee ADD COLUMN choix_coach INTEGER NOT NULL DEFAULT 0")
     if "conseil" not in columns(conn, "seance_proposee"):
         conn.execute("ALTER TABLE seance_proposee ADD COLUMN conseil TEXT")
+    for colonne, definition in (("langue", "TEXT"), ("attitude", "TEXT NOT NULL DEFAULT 'neutre'")):
+        if colonne not in columns(conn, "athlete"):
+            conn.execute(f"ALTER TABLE athlete ADD COLUMN {colonne} {definition}")
+    # Types de séance communs à tous les sports (2026-12-14) : les séances déjà proposées suivent.
+    anciens_types = (("footing", "endurance"), ("sortie_longue", "longue"), ("progressif", "tempo"),
+                     ("seuil", "tempo"), ("fractionne", "intervalles"), ("cotes", "intervalles"),
+                     ("renforcement", "force"))  # fmt: skip
+    if "type" in columns(conn, "seance_proposee"):
+        for ancien, nouveau in anciens_types:
+            conn.execute("UPDATE seance_proposee SET type = ? WHERE type = ?", (nouveau, ancien))
     # On ne garde aucune trace de la séance choisie ou faite : Strava seul la connaît.
     for colonne in ("choisie", "partie_at"):
         if colonne in columns(conn, "seance_proposee"):

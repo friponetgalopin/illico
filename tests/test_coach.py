@@ -13,11 +13,11 @@ REPONSE = {
     "contexte": "Tu as fait ton seuil ce midi, tes jambes ont déjà travaillé.",
     "logique": "Avec une heure et peu d'énergie, je veux du volume lent.",
     "seances": [
-        {"titre": "Footing souple", "type": "footing", "duree_min": 45, "objectif": "Digérer le seuil",
+        {"titre": "Footing souple", "type": "endurance", "duree_min": 45, "objectif": "Digérer le seuil",
          "etapes": [{"nom": "Footing", "detail": "45 min à 6:15-6:30", "repetitions": 1}]},
         {"titre": "Récupération", "type": "recuperation", "duree_min": 30, "objectif": "Tourner les jambes",
          "etapes": [{"nom": "Footing", "detail": "30 min à 6:40", "repetitions": 1}]},
-        {"titre": "3 × 8 min seuil", "type": "seuil", "duree_min": 55, "objectif": "Travailler l'allure semi",
+        {"titre": "3 × 8 min seuil", "type": "tempo", "duree_min": 55, "objectif": "Travailler l'allure semi",
          "conseil": "Finis le dernier bloc à fond si tu te sens bien",
          "etapes": [{"nom": "Échauffement", "detail": "15 min à 6:00", "repetitions": 1},
                     {"nom": "Bloc", "detail": "8 min à 4:15, récup 2 min", "repetitions": 3},
@@ -32,7 +32,7 @@ def modele(monkeypatch):
     """Remplace l'appel réseau ; `appels` garde les contextes reçus."""
     appels = []
 
-    def faux(contexte):
+    def faux(contexte, consigne=""):
         appels.append(contexte)
         return json.dumps(REPONSE)
 
@@ -96,14 +96,14 @@ def test_retour_strava_dans_un_autre_navigateur(client, anon):
     assert "pas allée au bout" in anon.get(lien).text  # jeton déjà servi
     r = client.get("/strava/attente")
     assert r.status_code == 200 and "athlete" in client.cookies
-    assert "tu cours pour quoi" in client.get("/").text
+    assert "entraînes pour quoi" in client.get("/").text
     assert client.get("/strava/attente").status_code == 204  # le jeton ne sert qu'une fois
 
 
 def test_premiere_connexion_demande_les_objectifs(connecte, conn):
     assert conn.execute("SELECT prenom FROM athlete").fetchone()["prenom"] == "Eliott"
     r = connecte.get("/")
-    assert "tu cours pour quoi" in r.text and "Salut Eliott" in r.text
+    assert "entraînes pour quoi" in r.text and "Salut Eliott" in r.text
 
 
 def test_objectifs(connecte, conn):
@@ -121,11 +121,15 @@ def test_demande_complete(pret, conn, modele):
     assert "Temps disponible maintenant : 60 min" in contexte and "fatigué" in contexte
     assert "Mou du genou" not in contexte  # le libellé humoristique n'est pas envoyé au modèle
     assert "velocity" not in contexte and "Déroulé : 15 min à 6:00" in contexte
-    assert "10 km 40:15" in contexte and "marathon 3:46:00" in contexte and "dernières courses (aucune hier" in contexte
+    assert (
+        "10 km 40:15" in contexte and "marathon 3:46:00" in contexte and "dernières activités (aucune hier" in contexte
+    )
     d = conn.execute("SELECT statut, phrase_contexte FROM demande").fetchone()
     assert d["statut"] == "ok" and d["phrase_contexte"].startswith("Tu as fait")
     assert conn.execute("SELECT COUNT(*) FROM seance_proposee").fetchone()[0] == 3
-    assert conn.execute("SELECT COUNT(*) FROM activity WHERE streams_json IS NOT NULL").fetchone()[0] == 10
+    assert (
+        conn.execute("SELECT COUNT(*) FROM activity WHERE streams_json IS NOT NULL").fetchone()[0] == 9
+    )  # 10 dernières activités, dont un vélo sans flux
 
 
 def test_demande_invalide(pret, modele):
@@ -134,7 +138,7 @@ def test_demande_invalide(pret, modele):
 
 
 def test_modele_en_panne(pret, conn, monkeypatch):
-    monkeypatch.setattr(coach, "_appeler", lambda contexte: "pas du json")
+    monkeypatch.setattr(coach, "_appeler", lambda contexte, consigne="": "pas du json")
     r = pret.post("/demande", data={"minutes": "60", "energie": "3"}, headers={"HX-Request": "true"})
     assert "Réessayer" in r.text and 'name="minutes" value="60"' in r.text
     assert conn.execute("SELECT statut FROM demande").fetchone()[0] == "erreur"
@@ -204,7 +208,7 @@ def test_validation_du_modele():
 
 def test_seconde_tentative(monkeypatch):
     reponses = iter(["{}", json.dumps(REPONSE)])
-    monkeypatch.setattr(coach, "_appeler", lambda contexte: next(reponses))
+    monkeypatch.setattr(coach, "_appeler", lambda contexte, consigne="": next(reponses))
     assert coach.proposer("contexte", 60)[0]["logique"]
 
 
@@ -228,7 +232,9 @@ def test_tache_records(connecte, conn):
     assert cli.records(conn) > 0
     assert conn.execute("SELECT scan_fini FROM athlete").fetchone()[0] == 1
     assert conn.execute("SELECT temps_s FROM record WHERE distance = 'Marathon'").fetchone()[0] == 13560
-    assert conn.execute("SELECT COUNT(*) FROM activity WHERE streams_json IS NOT NULL").fetchone()[0] == 10
+    assert (
+        conn.execute("SELECT COUNT(*) FROM activity WHERE streams_json IS NOT NULL").fetchone()[0] == 9
+    )  # 10 dernières activités, dont un vélo sans flux
     assert cli.records(conn) == 0  # idempotent : plus rien à lire
 
 

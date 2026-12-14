@@ -5,6 +5,7 @@ from datetime import datetime, timedelta
 
 from app import blocs
 from app.blocs import Bloc
+from app.sync import COURSES
 
 ENERGIES = {1: "Grosse flemme", 2: "Mou du genou", 3: "Ça peut aller", 4: "Plutôt chaud", 5: "En pétard"}
 # Ce que lit le modèle : « Mou du genou » pris au pied de la lettre lui faisait inventer une douleur au genou.
@@ -12,7 +13,9 @@ ENERGIES_MODELE = {1: "très fatigué", 2: "fatigué", 3: "normal", 4: "en forme
 JOURS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
 MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre",
         "novembre", "décembre"]  # fmt: skip
-TYPES = {0: "", 1: "course", 2: "sortie longue", 3: "séance"}
+# workout_type de Strava : 0 à 3 pour la course, 10 à 12 pour le vélo.
+TYPES = {1: "compétition", 2: "sortie longue", 3: "séance", 11: "compétition", 12: "séance"}
+DURS = (1, 3, 11, 12)
 RECORDS = ["400m", "1k", "1 mile", "5k", "10k", "Half-Marathon", "Marathon"]
 NOMS_RECORDS = {"400m": "400 m", "1k": "1 km", "1 mile": "1 mile", "5k": "5 km", "10k": "10 km",
                 "Half-Marathon": "semi", "Marathon": "marathon"}  # fmt: skip
@@ -51,14 +54,20 @@ def blocs_de(conn: sqlite3.Connection, activity_id: int) -> list[Bloc]:
 
 
 def _ligne(conn: sqlite3.Connection, a: sqlite3.Row, maintenant: datetime) -> str:
+    """Sport (nom Strava), durée ; distance et allure (course) ou vitesse (autres) quand il y a une distance."""
     d = datetime.fromisoformat(a["date_locale"])
     genre = TYPES.get(a["workout_type"] or 0, "")
     nom = f"« {a['nom']} »" + (f" ({genre})" if genre else "")
-    fc = f", FC moy {round(a['fc_moy'])} / max {round(a['fc_max'])}" if a["fc_moy"] else ""
-    ligne = (
-        f"- {_quand(d, maintenant)} {nom} : {a['distance_m'] / 1000:.1f} km en {chrono(a['duree_s'])}, "
-        f"{blocs.allure(a['vitesse_moy'])}/km{fc}."
-    )
+    fc = f", FC moy {round(a['fc_moy'])} / max {round(a['fc_max'] or a['fc_moy'])}" if a["fc_moy"] else ""
+    mesure = chrono(a["duree_s"])
+    if a["distance_m"] >= 100:
+        vitesse = (
+            f"{blocs.allure(a['vitesse_moy'])}/km"
+            if a["sport_type"] in COURSES
+            else f"{a['vitesse_moy'] * 3.6:.1f} km/h"
+        )
+        mesure = f"{a['distance_m'] / 1000:.1f} km en {mesure}, {vitesse}"
+    ligne = f"- {_quand(d, maintenant)} [{a['sport_type']}] {nom} : {mesure}{fc}."
     decoupage = blocs_de(conn, a["id"])
     if len(decoupage) > 1:
         ligne += f" Déroulé : {blocs.resumer(decoupage)}."
@@ -66,8 +75,8 @@ def _ligne(conn: sqlite3.Connection, a: sqlite3.Row, maintenant: datetime) -> st
 
 
 def _dure(conn: sqlite3.Connection, a: sqlite3.Row) -> bool:
-    """Course, séance déclarée, ou au moins un bloc rapide de plus de 20 s dans le déroulé."""
-    if a["workout_type"] in (1, 3):
+    """Compétition ou séance déclarée, ou au moins un bloc rapide de plus de 20 s dans le déroulé (course)."""
+    if a["workout_type"] in DURS:
         return True
     return any(b.nature == "rapide" and b.duree_s > 20 for b in blocs_de(conn, a["id"]))
 
@@ -81,11 +90,11 @@ def _derniere_dure(conn: sqlite3.Connection, seances: list[sqlite3.Row], mainten
             autorise = "oui" if heures >= 48 else "NON"
             dure = f"Dernière séance dure : « {a['nom']} », il y a {heures} h."
             return f"{dure} Séance dure autorisée aujourd'hui : {autorise}."
-    return "Aucune séance dure parmi les dernières courses. Séance dure autorisée aujourd'hui : oui."
+    return "Aucune séance dure parmi les dernières activités. Séance dure autorisée aujourd'hui : oui."
 
 
 def _recentes(seances: list[sqlite3.Row], maintenant: datetime) -> str:
-    """Dit en clair s'il y a eu une course hier ou aujourd'hui : sinon le modèle plaçait des sorties « hier »."""
+    """Dit en clair s'il y a eu une activité hier ou aujourd'hui : sinon le modèle plaçait des sorties « hier »."""
     jours = {(maintenant.date() - datetime.fromisoformat(a["date_locale"]).date()).days for a in seances}
     if jours & {0, 1}:
         return ""
@@ -93,9 +102,14 @@ def _recentes(seances: list[sqlite3.Row], maintenant: datetime) -> str:
 
 
 def _allure_footing(conn: sqlite3.Connection, seances: list[sqlite3.Row]) -> str:
-    vitesses = sorted(a["vitesse_moy"] for a in seances if a["vitesse_moy"] and not _dure(conn, a))
+    """Seulement s'il court : sinon la ligne n'apparaît pas."""
+    vitesses = sorted(
+        a["vitesse_moy"]
+        for a in seances
+        if a["sport_type"] in COURSES and a["vitesse_moy"] and a["distance_m"] >= 100 and not _dure(conn, a)
+    )
     if not vitesses:
-        return "Allure de ses footings : inconnue."
+        return ""
     mediane = vitesses[len(vitesses) // 2]
     return (
         f"Allure de ses footings récents : {blocs.allure(mediane)}/km en médiane "
@@ -104,12 +118,17 @@ def _allure_footing(conn: sqlite3.Connection, seances: list[sqlite3.Row]) -> str
 
 
 def _volume(conn: sqlite3.Connection, athlete_id: int, maintenant: datetime, jours: int) -> str:
+    """Nombre d'activités, heures, et le détail par sport (« Run ×8, WeightTraining ×3 »)."""
     depuis = (maintenant - timedelta(days=jours)).strftime("%Y-%m-%dT%H:%M:%S")
-    row = conn.execute(
-        "SELECT COUNT(*) n, COALESCE(SUM(distance_m), 0) d FROM activity WHERE athlete_id = ? AND date_locale >= ?",
+    rows = conn.execute(
+        """SELECT sport_type, COUNT(*) n, SUM(duree_s) s FROM activity WHERE athlete_id = ? AND date_locale >= ?
+           GROUP BY sport_type ORDER BY n DESC""",
         (athlete_id, depuis),
-    ).fetchone()
-    return f"{row['d'] / 1000:.0f} km en {row['n']} sorties"
+    ).fetchall()
+    if not rows:
+        return "aucune activité"
+    n, heures = sum(r["n"] for r in rows), sum(r["s"] for r in rows) / 3600
+    return f"{n} activités, {heures:.1f} h ({', '.join(f'{r[0]} ×{r[1]}' for r in rows)})"
 
 
 def construire(conn: sqlite3.Connection, athlete: sqlite3.Row, minutes: int, energie: int, maintenant: datetime) -> str:
@@ -123,23 +142,23 @@ def construire(conn: sqlite3.Connection, athlete: sqlite3.Row, minutes: int, ene
         f"Prénom : {athlete['prenom'] or 'inconnu'}.",
         f"Temps disponible maintenant : {minutes} min. Durée de chaque séance : {minutes} min au plus.",
         f"Énergie déclarée : {energie}/5 ({ENERGIES_MODELE[energie]}).",
-        f"Objectifs (écrits par le coureur) : {athlete['objectifs'] or 'aucun'}",
+        f"Objectifs (écrits par la personne) : {athlete['objectifs'] or 'aucun'}",
         f"FC max observée : {round(fc_max) if fc_max else 'inconnue'}.",
-        "Records : "
-        + (
-            " ; ".join(
-                f"{NOMS_RECORDS[k]} {chrono(records[k]['temps_s'])} ({records[k]['date'][:10]})"
-                for k in RECORDS
-                if k in records
-            )
-            or "inconnus"
+        "Records en course : "
+        + " ; ".join(
+            f"{NOMS_RECORDS[k]} {chrono(records[k]['temps_s'])} ({records[k]['date'][:10]})"
+            for k in RECORDS
+            if k in records
         )
-        + ".",
+        + "."
+        if records
+        else "",
         f"Volume : 7 derniers jours {_volume(conn, athlete['id'], maintenant, 7)} ; "
         f"28 derniers jours {_volume(conn, athlete['id'], maintenant, 28)}.",
         _allure_footing(conn, seances),
         _derniere_dure(conn, seances, maintenant),
-        f"{len(seances)} dernières courses{_recentes(seances, maintenant)}, de la plus récente à la plus ancienne :",
+        f"{len(seances)} dernières activités{_recentes(seances, maintenant)}, de la plus récente à la plus ancienne "
+        "(sport entre crochets, nom Strava) :",
     ]
-    lignes += [_ligne(conn, a, maintenant) for a in seances] or ["- aucune course enregistrée."]
-    return "\n".join(lignes)
+    lignes += [_ligne(conn, a, maintenant) for a in seances] or ["- aucune activité enregistrée."]
+    return "\n".join(ligne for ligne in lignes if ligne)

@@ -46,3 +46,27 @@ def test_choix_coach_ajoute(tmp_path, monkeypatch):
         "conseil": None,
     }
     conn.close()
+
+
+def test_reglages_et_types_multisport(tmp_path, monkeypatch):
+    monkeypatch.setattr(config, "DATA_DIR", tmp_path)
+    monkeypatch.setattr(config, "DB_PATH", tmp_path / "v2.sqlite3")
+    old = sqlite3.connect(config.DB_PATH)
+    old.execute(
+        "CREATE TABLE athlete (id INTEGER PRIMARY KEY, strava_id INTEGER, prenom TEXT, access_token TEXT, "
+        "refresh_token TEXT, expires_at INTEGER, objectifs TEXT)"
+    )
+    old.execute("INSERT INTO athlete VALUES (1, 42, 'Eliott', 'a', 'r', 0, 'Semi')")
+    old.execute("CREATE TABLE seance_proposee (id INTEGER PRIMARY KEY, demande_id INTEGER, titre TEXT, type TEXT)")
+    old.executemany("INSERT INTO seance_proposee VALUES (?, 1, 'x', ?)", [(1, "footing"), (2, "seuil"), (3, "repos")])
+    old.commit()
+    old.close()
+
+    db.init()
+
+    conn = db.connect()
+    a = conn.execute("SELECT prenom, objectifs, langue, attitude FROM athlete").fetchone()
+    assert tuple(a) == ("Eliott", "Semi", None, "neutre")
+    types = [r[0] for r in conn.execute("SELECT type FROM seance_proposee ORDER BY id")]
+    assert types == ["endurance", "tempo", "repos"]
+    conn.close()

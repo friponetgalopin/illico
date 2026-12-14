@@ -1,4 +1,5 @@
-"""Copie des courses Strava en base : les 10 dernières avec leur flux, puis l'historique pour les records."""
+"""Copie des activités Strava en base, tous sports : les 10 dernières (les courses avec leur flux, pour le
+découpage), puis l'historique des courses pour les records."""
 
 import json
 import sqlite3
@@ -65,16 +66,17 @@ def _connue(conn: sqlite3.Connection, strava_id: int) -> bool:
 
 
 def synchroniser(conn: sqlite3.Connection, athlete: sqlite3.Row) -> int:
-    """Lit les 10 dernières courses ; seules les nouvelles coûtent des appels (détail + flux). Renvoie leur nombre."""
-    courses = []
-    for page in (1, 2, 3):
-        liste = strava.get(conn, athlete, "/athlete/activities", page=page, per_page=30)
-        courses += [a for a in liste if a["sport_type"] in COURSES]
-        if len(courses) >= NB_SEANCES or len(liste) < 30:
-            break
+    """Lit les 10 dernières activités, tous sports. Une nouvelle course coûte deux appels (détail + flux) ; les
+    autres sports n'en coûtent aucun : leur résumé suffit (ni tours, ni records, ni découpage). Renvoie leur nombre."""
+    liste = strava.get(conn, athlete, "/athlete/activities", page=1, per_page=NB_SEANCES)
     nouvelles = 0
-    for a in courses[:NB_SEANCES]:
+    for a in liste:
         if _connue(conn, a["id"]):
+            continue
+        if a["sport_type"] not in COURSES:
+            with db.transaction(conn):
+                _inserer(conn, athlete["id"], a, None)
+            nouvelles += 1
             continue
         detail = strava.get(conn, athlete, f"/activities/{a['id']}")
         keys = "time,distance,velocity_smooth,heartrate,moving"
