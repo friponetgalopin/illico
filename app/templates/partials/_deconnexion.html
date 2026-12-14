@@ -1,7 +1,7 @@
-{% from "macros.html" import bulle %}
+{% from "macros.html" import bulle with context %}
 <div class="sequence" x-data="sequence">
-  {% call bulle("Je coupe l'accès à Strava et j'efface tes activités, tes records et tes objectifs. Sûr ?") %}
-  <button class="btn btn-danger" type="button" hx-post="/deconnexion">Effacer mes données</button>
-  <button class="btn btn-secondaire" type="button" hx-get="/partials/question" hx-target="#scene">Annuler</button>
+  {% call bulle(_("Je coupe l'accès à Strava et j'efface tes activités, tes records et tes objectifs. Sûr ?")) %}
+  <button class="btn btn-danger" type="button" hx-post="/deconnexion">{{ _("Effacer mes données") }}</button>
+  <button class="btn btn-secondaire" type="button" hx-get="/partials/question" hx-target="#scene">{{ _("Annuler") }}</button>
   {% endcall %}
 </div>

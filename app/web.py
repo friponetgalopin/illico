@@ -8,7 +8,7 @@ from pathlib import Path
 from fastapi import Request
 from fastapi.templating import Jinja2Templates
 
-from app import config
+from app import config, i18n
 
 APP = Path(__file__).resolve().parent
 STATIC = APP / "static"
@@ -46,7 +46,7 @@ def insecable(texte: str) -> str:
     return texte
 
 
-templates.env.globals.update(static=static, config=config)
+templates.env.globals.update(static=static, config=config, _=i18n.gabarit, langue=i18n.langue_page)
 templates.env.filters["insecable"] = insecable
 templates.env.filters["date_fr"] = date_fr
 

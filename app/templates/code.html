@@ -1,22 +1,22 @@
 {% extends "base.html" %}
-{% from "macros.html" import bulle %}
+{% from "macros.html" import bulle with context %}
 {% block vendor %}{% include "partials/_rive.html" %}{% endblock %}
 {% block body %}
 <div class="ecran">
-  <p class="paysage" role="alert">Remets ton téléphone droit, Coach parle en vertical.</p>
+  <p class="paysage" role="alert">{{ _("Remets ton téléphone droit, Coach parle en vertical.") }}</p>
   <div class="defile">
     <div class="fil">
       <main class="scene">
         <form method="post" action="/code" class="sequence" x-data="sequence">
-          {% call bulle(erreur or "Le code d'accès ?") %}
+          {% call bulle(erreur or _("Le code d'accès ?")) %}
           <input type="hidden" name="next" value="{{ next }}">
           <label class="champ">
-            <span class="visually-hidden">Code d'accès</span>
+            <span class="visually-hidden">{{ _("Code d'accès") }}</span>
             <input name="code" value="{{ code or '' }}" maxlength="12" data-focus
                    autocomplete="one-time-code" inputmode="text" autocapitalize="characters" spellcheck="false"
                    {% if erreur %}aria-invalid="true"{% endif %}>
           </label>
-          <button class="btn" type="submit">Entrer</button>
+          <button class="btn" type="submit">{{ _("Entrer") }}</button>
           {% endcall %}
         </form>
       </main>

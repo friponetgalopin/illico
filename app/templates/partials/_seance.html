@@ -1,7 +1,7 @@
-{% from "macros.html" import bulle, icone %}
+{% from "macros.html" import bulle, icone with context %}
 <div class="sequence" x-data="sequence">
-  {% call bulle(seance.titre ~ ". Demain, on reprend." if seance.type == "repos"
-                else seance.titre ~ ", " ~ seance.duree_min ~ " min. Au boulot.") %}
+  {% call bulle(_("{titre}. Demain, on reprend.", titre=seance.titre) if seance.type == "repos"
+                else _("{titre}, {minutes} min. Au boulot.", titre=seance.titre, minutes=seance.duree_min)) %}
   <ol class="etapes carte-{{ seance.type }}">
     {% for e in etapes %}
     <li class="etape{% if loop.first or loop.last or e.nom.lower().startswith(('récup', 'recov', 'erhol', 'recup')) %} is-calme{% endif %}">
@@ -13,9 +13,9 @@
     </li>
     {% endfor %}
   </ol>
-  <p class="seance-note"><strong>Objectif :</strong> {{ seance.pourquoi }}</p>
-  {% if seance.conseil %}<p class="seance-note"><strong>Conseil :</strong> {{ seance.conseil }}</p>{% endif %}
-  <button class="btn" type="button" hx-get="/partials/partie/{{ seance.id }}" hx-target="#scene">C'est parti</button>
-  <button class="btn btn-secondaire" type="button" hx-get="/partials/propositions/{{ seance.demande_id }}" hx-target="#scene">Changer de séance</button>
+  <p class="seance-note"><strong>{{ _("Objectif :") }}</strong> {{ seance.pourquoi }}</p>
+  {% if seance.conseil %}<p class="seance-note"><strong>{{ _("Conseil :") }}</strong> {{ seance.conseil }}</p>{% endif %}
+  <button class="btn" type="button" hx-get="/partials/partie/{{ seance.id }}" hx-target="#scene">{{ _("C'est parti") }}</button>
+  <button class="btn btn-secondaire" type="button" hx-get="/partials/propositions/{{ seance.demande_id }}" hx-target="#scene">{{ _("Changer de séance") }}</button>
   {% endcall %}
 </div>

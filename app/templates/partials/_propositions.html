@@ -1,15 +1,15 @@
-{% from "macros.html" import bulle, icone %}
+{% from "macros.html" import bulle, icone with context %}
 <div class="sequence" x-data="sequence">
   {% if not retour %}
   {{ bulle(demande.phrase_contexte, suivant=True) }}
   {{ bulle(demande.phrase_logique, suivant=True) }}
   {% endif %}
-  {% call bulle("Choisis ta séance." if not retour else "Une autre, alors.") %}
+  {% call bulle(_("Choisis ta séance.") if not retour else _("Une autre, alors.")) %}
   <div class="cartes">
     {% for s in seances %}
     <button class="carte carte-{{ s.type }}{% if s.choix_coach %} is-coach{% endif %}"
             type="button" hx-get="/partials/seance/{{ s.id }}" hx-target="#scene">
-      {% if s.choix_coach %}<span class="carte-coach">Choix du coach</span>{% endif %}
+      {% if s.choix_coach %}<span class="carte-coach">{{ _("Choix du coach") }}</span>{% endif %}
       <span class="carte-icone">{{ icone(s.type) }}</span>
       <span class="carte-titre">{{ s.titre }}</span>
       <span class="carte-duree">{% if s.duree_min %}{{ s.duree_min }} min{% endif %}</span>

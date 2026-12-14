@@ -1,0 +1,21 @@
+{% from "macros.html" import bulle, jauge with context %}
+<form class="sequence" x-data="sequence" hx-post="/reglages" hx-target="#scene">
+  {% call bulle(_("Je te parle dans quelle langue ?")) %}
+  <fieldset class="langues">
+    <legend class="visually-hidden">{{ _("Langue") }}</legend>
+    {% for code, nom in langues.items() %}
+    <label class="btn btn-secondaire" lang="{{ code }}">
+      <input class="visually-hidden" type="radio" name="langue" value="{{ code }}"{% if code == langue() %} checked{% endif %}>
+      {{ nom }}
+    </label>
+    {% endfor %}
+  </fieldset>
+  <button type="button" class="btn" x-on:click="suivante">{{ _("Continuer") }}</button>
+  {% endcall %}
+  {% call bulle(_("Et quel coach tu veux ?")) %}
+  {{ jauge("attitude", attitudes, _("Ton du coach"), athlete.attitude) }}
+  <button class="btn" type="submit">{{ _("Enregistrer") }}</button>
+  <button type="button" class="btn btn-secondaire" x-on:click="precedente">{{ _("Changer la langue") }}</button>
+  <button type="button" class="btn-discret" hx-get="/partials/question" hx-target="#scene">{{ _("Annuler") }}</button>
+  {% endcall %}
+</form>

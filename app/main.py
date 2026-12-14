@@ -10,7 +10,7 @@ from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Red
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app import acces, config, db
+from app import acces, config, db, i18n
 from app.routes import coach, code, strava
 from app.web import STATIC, is_htmx, render
 
@@ -88,7 +88,7 @@ async def http_error(request: Request, exc: HTTPException):
     if request.url.path.startswith("/api/"):
         return JSONResponse({"detail": exc.detail}, status_code=exc.status_code)
     if is_htmx(request):  # app.js affiche un toast à partir de ce texte
-        return PlainTextResponse(str(exc.detail), status_code=exc.status_code)
+        return PlainTextResponse(i18n.t(request, str(exc.detail)), status_code=exc.status_code)
     return render(request, "erreur.html", status_code=exc.status_code, code=exc.status_code)
 
 
@@ -98,7 +98,7 @@ async def crash(request: Request, exc: Exception):  # jamais de trace affichée 
 
     logging.getLogger("app").exception("Erreur non gérée sur %s", request.url.path)
     if is_htmx(request):
-        return PlainTextResponse("Une erreur est survenue.", status_code=500)
+        return PlainTextResponse(i18n.t(request, "Une erreur est survenue."), status_code=500)
     return render(request, "erreur.html", status_code=500, code=500)
 
 

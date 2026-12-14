@@ -243,11 +243,11 @@ document.addEventListener("alpine:init", () => {
     },
   }));
 
-  // Jauge d'énergie : toucher ou glisser le long de la piste coche le cran le plus proche (les radios font le reste).
+  // Jauge (énergie, attitude) : toucher ou glisser le long de la piste coche le cran le plus proche (les radios font le reste).
   Alpine.data("jauge", () => ({
     tient: false,
     choisir(event) {
-      const crans = this.$el.querySelectorAll("input[name=energie]");
+      const crans = this.$el.querySelectorAll("input[type=radio]");
       const piste = event.currentTarget.getBoundingClientRect();
       const i = Math.round(((event.clientX - piste.left) / piste.width) * crans.length - 0.5);
       const cran = crans[Math.min(crans.length - 1, Math.max(0, i))];
@@ -359,8 +359,8 @@ document.addEventListener("alpine:init", () => {
 
 // Erreurs HTMX → toast (le serveur renvoie un texte court pour les requêtes HTMX en erreur).
 const toast = (message) => window.dispatchEvent(new CustomEvent("toast", { detail: message }));
-document.addEventListener("htmx:responseError", (e) => toast(e.detail.xhr.responseText || "Erreur"));
-document.addEventListener("htmx:sendError", () => toast("Connexion impossible"));
+document.addEventListener("htmx:responseError", (e) => toast(e.detail.xhr.responseText || document.body.dataset.erreur));
+document.addEventListener("htmx:sendError", () => toast(document.body.dataset.horsLigne));
 
 // PWA : service worker (HTTPS ou localhost uniquement).
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {

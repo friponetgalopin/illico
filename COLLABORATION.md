@@ -302,3 +302,19 @@ Format d'une entrée :
   chargement, l'image fixe reste et le dialogue démarre.
 - Mesure en 4G simulée, sans cache : image de Coach à 0,34 s ; le moteur part à 0,12 s au lieu de 1,2 s, mais le
   débit reste le goulot (2,6 Mo non compressé en local). canvas-lite écarté (rendu flou, dégradés).
+
+## 2026-12-14 — Tous les sports, langues, réglages
+
+- Tous les sports : la synchro lit les 10 dernières activités Strava quel que soit le sport (détail et flux pour la
+  course seulement, le résumé pour les autres). Le contexte donne le sport de chaque activité et le volume par
+  sport ; les records restent ceux de course. Types de séance communs : repos, recuperation, endurance, longue,
+  tempo, intervalles, force, mobilite ; la migration convertit les anciens types (footing → endurance, etc.).
+  Le prompt propose dans les sports pratiqués : quelqu'un qui ne fait que de la muscu reçoit muscu et mobilité.
+- Langues fr, en, de, es : textes écrits en français dans le code, traductions dans `app/traductions.py`
+  (`_()` dans les gabarits, `i18n.t()` en Python, y compris messages d'erreur et toasts). Langue : celle choisie
+  (athlete.langue), sinon Accept-Language ; sans en-tête français, langue inconnue anglais. Le modèle reçoit
+  « Écris tous les textes du JSON en … » quand la langue n'est pas le français.
+- Réglages (menu, connecté seulement) : deux bulles, langue puis ton du coach sur la même jauge que l'énergie
+  (3 crans). Colonnes athlete.langue (NULL = navigateur) et athlete.attitude (défaut neutre). Neutre n'ajoute rien
+  au prompt ; sévère et encourageant ajoutent une phrase (`coach.ATTITUDES`). Changer de langue recharge la page.
+- La jauge devient une macro (`jauge` dans macros.html) avec `--pas` pour la largeur d'un cran.

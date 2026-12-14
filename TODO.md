@@ -64,9 +64,11 @@ rive.js (720 Ko) → après tout le reste, rive.wasm (2,6 Mo, ~1,1 Mo compressé
 
 ## Pistes long terme
 
-- [ ] [L] Traduire l'interface et les réponses du coach en plusieurs langues (anglais d'abord) : textes des
-  gabarits sortis dans un catalogue, langue du navigateur par défaut, langue demandée au modèle dans le prompt ;
-  les noms d'énergie (« Mou du genou »…) sont à réécrire, pas à traduire (idée)
+- [x] [L] Traduire l'interface et les réponses du coach (fr, en, de, es) : catalogue `app/traductions.py`,
+  langue du navigateur par défaut, changeable dans Réglages, demandée au modèle dans le prompt
+- [ ] [S] Faire relire les traductions en, de, es par quelqu'un dont c'est la langue (noms d'énergie surtout) (idée)
+- [ ] [XS] PITCH.md parle encore de course à pied seulement ; l'app couvre tous les sports depuis le 2026-12-14
+  (à reprendre ensemble, pas modifié)
 
 ### Hevy pour la muscu (évalué le 2026-12-10, rien de fait)
 
@@ -75,8 +77,8 @@ séances et des routines. Pas d'OAuth : chaque personne doit avoir Hevy Pro, cr�
 (Settings → Developer) et la coller chez nous. Même question que pour les montres : une deuxième source à côté de
 Strava (les séances Hevy peuvent déjà remonter sur Strava en « WeightTraining »).
 
-- [ ] [S] Lire les séances de muscu depuis Strava (sport_type WeightTraining) pour que le coach en tienne compte,
-  sans nouvel accès (idée)
+- [x] [S] Lire les séances de muscu depuis Strava (sport_type WeightTraining) pour que le coach en tienne compte,
+  sans nouvel accès (fait avec le passage à tous les sports)
 - [ ] [M] Envoyer une séance de renfo proposée par le coach comme routine Hevy (clé personnelle à stocker
   chiffrée, Pro obligatoire) (idée)
 

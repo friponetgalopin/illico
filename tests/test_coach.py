@@ -259,3 +259,27 @@ def test_course_saisie_a_la_main(connecte, conn, monkeypatch):
     sync.synchroniser(conn, athlete)  # ne lève pas
     a = conn.execute("SELECT * FROM activity WHERE strava_id = ?", (premiere,)).fetchone()
     assert a["streams_json"] is None and a["vitesse_moy"] == pytest.approx(a["distance_m"] / a["duree_s"])
+
+
+def test_reglages(pret, conn, monkeypatch):
+    consignes = []
+    monkeypatch.setattr(
+        coach, "_appeler", lambda contexte, consigne="": consignes.append(consigne) or json.dumps(REPONSE)
+    )
+    htmx = {"HX-Request": "true"}
+    r = pret.get("/partials/reglages", headers=htmx)
+    assert 'value="neutre" checked' in r.text and 'value="fr" checked' in r.text
+    pret.post("/demande", data={"minutes": "60", "energie": "3"}, headers=htmx)
+    assert consignes[-1] == ""  # neutre et français : rien ne change dans ce qu'on envoie au modèle
+    r = pret.post("/reglages", data={"langue": "fr", "attitude": "severe"}, headers=htmx)
+    assert "je serai plus dur" in r.text
+    pret.post("/demande", data={"minutes": "60", "energie": "3"}, headers=htmx)
+    assert "coach sévère" in consignes[-1] and "anglais" not in consignes[-1]
+    r = pret.post("/reglages", data={"langue": "en", "attitude": "encourageant"}, headers=htmx)
+    assert r.headers["HX-Redirect"] == "/"
+    assert "Start over" in pret.get("/").text  # le menu passe en anglais
+    pret.post("/demande", data={"minutes": "60", "energie": "3"}, headers=htmx)
+    assert "encourageant" in consignes[-1] and "en anglais" in consignes[-1]
+    r = pret.post("/reglages", data={"langue": "it", "attitude": "neutre"}, headers=htmx)
+    assert r.status_code == 400 and r.text == "That setting doesn't exist."
+    assert tuple(conn.execute("SELECT langue, attitude FROM athlete").fetchone()) == ("en", "encourageant")

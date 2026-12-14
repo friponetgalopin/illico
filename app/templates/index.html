@@ -1,18 +1,19 @@
 {% extends "base.html" %}
-{% from "macros.html" import bulle, icone %}
+{% from "macros.html" import bulle, icone with context %}
 {% block vendor %}{% include "partials/_rive.html" %}{% endblock %}
 {% block body %}
 <div class="ecran">
-  <p class="paysage" role="alert">Remets ton téléphone droit, Coach parle en vertical.</p>
-  <button class="menu-bouton" type="button" popovertarget="menu" aria-label="Menu">{{ icone("menu") }}</button>
+  <p class="paysage" role="alert">{{ _("Remets ton téléphone droit, Coach parle en vertical.") }}</p>
+  <button class="menu-bouton" type="button" popovertarget="menu" aria-label="{{ _('Menu') }}">{{ icone("menu") }}</button>
   <nav id="menu" class="menu" popover>
     {% if athlete %}
-    <button type="button" hx-get="/partials/question" hx-target="#scene" popovertarget="menu" popovertargetaction="hide">{{ icone("recommencer") }}Recommencer</button>
-    <button type="button" hx-get="/partials/objectifs" hx-target="#scene" popovertarget="menu" popovertargetaction="hide">{{ icone("objectifs") }}Mes objectifs</button>
-    <button type="button" hx-get="/partials/mentions" hx-target="#scene" popovertarget="menu" popovertargetaction="hide">{{ icone("mentions") }}Mentions légales</button>
-    <button type="button" class="menu-danger" hx-get="/partials/deconnexion" hx-target="#scene" popovertarget="menu" popovertargetaction="hide">{{ icone("deconnecter") }}Déconnecter Strava</button>
+    <button type="button" hx-get="/partials/question" hx-target="#scene" popovertarget="menu" popovertargetaction="hide">{{ icone("recommencer") }}{{ _("Recommencer") }}</button>
+    <button type="button" hx-get="/partials/objectifs" hx-target="#scene" popovertarget="menu" popovertargetaction="hide">{{ icone("objectifs") }}{{ _("Mes objectifs") }}</button>
+    <button type="button" hx-get="/partials/reglages" hx-target="#scene" popovertarget="menu" popovertargetaction="hide">{{ icone("reglages") }}{{ _("Réglages") }}</button>
+    <button type="button" hx-get="/partials/mentions" hx-target="#scene" popovertarget="menu" popovertargetaction="hide">{{ icone("mentions") }}{{ _("Mentions légales") }}</button>
+    <button type="button" class="menu-danger" hx-get="/partials/deconnexion" hx-target="#scene" popovertarget="menu" popovertargetaction="hide">{{ icone("deconnecter") }}{{ _("Déconnecter Strava") }}</button>
     {% else %}
-    <button type="button" hx-get="/partials/mentions" hx-target="#scene" popovertarget="menu" popovertargetaction="hide">{{ icone("mentions") }}Mentions légales</button>
+    <button type="button" hx-get="/partials/mentions" hx-target="#scene" popovertarget="menu" popovertargetaction="hide">{{ icone("mentions") }}{{ _("Mentions légales") }}</button>
     {% endif %}
   </nav>
 
@@ -21,7 +22,7 @@
       <div id="historique" class="historique"></div>
       <main id="scene" class="scene">{% include "partials/_" ~ sequence ~ ".html" %}</main>
 
-      <div id="attente" class="bulle bulle-attente" role="status" aria-label="Coach écrit">
+      <div id="attente" class="bulle bulle-attente" role="status" aria-label="{{ _('Coach écrit') }}">
         <span></span><span></span><span></span>
       </div>
 

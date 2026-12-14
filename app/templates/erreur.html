@@ -1,16 +1,16 @@
 {% extends "base.html" %}
-{% from "macros.html" import bulle %}
-{% block title %}{{ "Introuvable" if code == 404 else "Erreur" }} — {{ config.TITLE }}{% endblock %}
+{% from "macros.html" import bulle with context %}
+{% block title %}{{ _("Introuvable") if code == 404 else _("Erreur") }} — {{ config.TITLE }}{% endblock %}
 {% block vendor %}{% include "partials/_rive.html" %}{% endblock %}
 {% block body %}
 <div class="ecran">
-  <p class="paysage" role="alert">Remets ton téléphone droit, Coach parle en vertical.</p>
+  <p class="paysage" role="alert">{{ _("Remets ton téléphone droit, Coach parle en vertical.") }}</p>
   <div class="defile">
     <div class="fil">
       <main class="scene">
         <div class="sequence" x-data="sequence">
-          {% call bulle("Rien ici. Tu t'es perdu en route." if code == 404 else "Ça a coincé de mon côté. Repars du début, ça va passer.") %}
-          <a class="btn" href="/">Revenir au début</a>
+          {% call bulle(_("Rien ici. Tu t'es perdu en route.") if code == 404 else _("Ça a coincé de mon côté. Repars du début, ça va passer.")) %}
+          <a class="btn" href="/">{{ _("Revenir au début") }}</a>
           {% endcall %}
         </div>
       </main>

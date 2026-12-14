@@ -1,13 +1,13 @@
-{% from "macros.html" import bulle %}
+{% from "macros.html" import bulle with context %}
 <div class="sequence" x-data="sequence">
-  {{ bulle("Ce site est édité par Eliott Bourrigan.", suivant=True) }}
-  {{ bulle("Il est hébergé par Hostinger International Ltd., 61 Lordou Vironos, 6023 Larnaca, Chypre.", suivant=True) }}
-  {{ bulle("Tes activités Strava restent sur ce serveur. Seul leur résumé part chez OpenRouter, le temps de préparer tes séances.", suivant=True) }}
-  {% call bulle("Pour tout effacer : menu, puis « Déconnecter Strava ».") %}
+  {{ bulle(_("Ce site est édité par Eliott Bourrigan."), suivant=True) }}
+  {{ bulle(_("Il est hébergé par Hostinger International Ltd., 61 Lordou Vironos, 6023 Larnaca, Chypre."), suivant=True) }}
+  {{ bulle(_("Tes activités Strava restent sur ce serveur. Seul leur résumé part chez OpenRouter, le temps de préparer tes séances."), suivant=True) }}
+  {% call bulle(_("Pour tout effacer : menu, puis « Déconnecter Strava ».")) %}
   {% if athlete %}
-  <button class="btn" type="button" hx-get="/partials/question" hx-target="#scene">Revenir aux séances</button>
+  <button class="btn" type="button" hx-get="/partials/question" hx-target="#scene">{{ _("Revenir aux séances") }}</button>
   {% else %}
-  <a class="btn" href="/">Revenir</a>
+  <a class="btn" href="/">{{ _("Revenir") }}</a>
   {% endif %}
   {% endcall %}
 </div>

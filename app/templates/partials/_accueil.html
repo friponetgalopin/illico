@@ -1,9 +1,9 @@
-{% from "macros.html" import bulle %}
+{% from "macros.html" import bulle with context %}
 <div class="sequence" x-data="sequence">
-  {{ bulle("Salut. Moi, c'est Coach.", suivant=True) }}
-  {{ bulle("Tu me dis combien de temps tu as et dans quel état tu es. Je lis tes activités Strava et je te sors trois séances.", suivant=True) }}
+  {{ bulle(_("Salut. Moi, c'est Coach."), suivant=True) }}
+  {{ bulle(_("Tu me dis combien de temps tu as et dans quel état tu es. Je lis tes activités Strava et je te sors trois séances."), suivant=True) }}
   {% include "partials/_installer.html" %}
-  {% call bulle("Branche ton compte, on commence.") %}
-  {% with texte="Se connecter avec Strava" %}{% include "partials/_bouton_strava.html" %}{% endwith %}
+  {% call bulle(_("Branche ton compte, on commence.")) %}
+  {% with texte=_("Se connecter avec Strava") %}{% include "partials/_bouton_strava.html" %}{% endwith %}
   {% endcall %}
 </div>

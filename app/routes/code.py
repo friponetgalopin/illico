@@ -3,7 +3,7 @@
 from fastapi import APIRouter, Depends, Form, Request
 from fastapi.responses import RedirectResponse
 
-from app import acces, config, db
+from app import acces, config, db, i18n
 from app.web import render
 
 router = APIRouter()
@@ -24,10 +24,10 @@ def code_page(request: Request, next: str = "/"):
 def code_submit(request: Request, code: str = Form(""), next: str = Form("/"), conn=Depends(db.get_db)):
     ip = request.client.host if request.client else "?"
     if minutes := acces.minutes_de_blocage(conn, ip):
-        erreur = f"Trop d'essais. Réessaie dans {minutes} min."
+        erreur = i18n.t(request, "Trop d'essais. Réessaie dans {minutes} min.", minutes=minutes)
         return render(request, "code.html", status_code=429, next=_next_sur(next), erreur=erreur)
     if not acces.essayer(conn, ip, code):
-        erreur = "Ce code ne marche pas. Vérifie les 6 caractères."
+        erreur = i18n.t(request, "Ce code ne marche pas. Vérifie les 6 caractères.")
         return render(request, "code.html", status_code=400, next=_next_sur(next), erreur=erreur, code=code)
     response = RedirectResponse(_next_sur(next), status_code=303)
     response.set_cookie(

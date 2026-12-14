@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr">
+<html lang="{{ langue() }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -23,7 +23,7 @@
   <script src="{{ static('vendor/alpine-csp.min.js') }}" defer></script>
   {% block head %}{% endblock %}
 </head>
-<body hx-boost="false">
+<body hx-boost="false" data-erreur="{{ _('Une erreur est survenue.') }}" data-hors-ligne="{{ _('Connexion impossible. Vérifie ton réseau.') }}">
   {% block body %}{% endblock %}
   <div id="toast" class="toast" x-cloak role="status" aria-live="polite" x-data="toast" x-show="visible" x-text="message" x-on:toast.window="show"></div>
 </body>

@@ -1,4 +1,4 @@
-{% from "macros.html" import bulle %}
+{% from "macros.html" import bulle with context %}
 <div class="sequence" x-data="sequence">
-  {{ bulle("C'est branché. Retourne dans " ~ config.TITLE ~ ", je t'y attends.") }}
+  {{ bulle(_("C'est branché. Retourne dans {titre}, je t'y attends.", titre=config.TITLE)) }}
 </div>

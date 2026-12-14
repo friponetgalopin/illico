@@ -1,14 +1,14 @@
-{% from "macros.html" import bulle %}
+{% from "macros.html" import bulle with context %}
 <div class="sequence" x-data="sequence">
   {% call bulle(message) %}
   {% if action == "demande" %}
   <form hx-post="/demande" hx-target="#scene">
     <input type="hidden" name="minutes" value="{{ minutes }}">
     <input type="hidden" name="energie" value="{{ energie }}">
-    <button class="btn" type="submit">Réessayer</button>
+    <button class="btn" type="submit">{{ _("Réessayer") }}</button>
   </form>
   {% else %}
-  {% with texte="Réessayer la connexion" %}{% include "partials/_bouton_strava.html" %}{% endwith %}
+  {% with texte=_("Réessayer la connexion") %}{% include "partials/_bouton_strava.html" %}{% endwith %}
   {% endif %}
   {% endcall %}
 </div>

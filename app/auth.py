@@ -21,4 +21,7 @@ def athlete_courant(request: Request, conn: sqlite3.Connection) -> sqlite3.Row |
     ident, _, _ = valeur.partition(".")
     if not ident.isdigit() or not hmac.compare_digest(valeur, signer(conn, int(ident))):
         return None
-    return conn.execute("SELECT * FROM athlete WHERE id = ?", (int(ident),)).fetchone()
+    athlete = conn.execute("SELECT * FROM athlete WHERE id = ?", (int(ident),)).fetchone()
+    if athlete and athlete["langue"]:
+        request.state.langue = athlete["langue"]  # lue par i18n.langue pour toute la requête
+    return athlete

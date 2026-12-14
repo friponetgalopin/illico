@@ -1,43 +1,27 @@
-{% from "macros.html" import bulle %}
+{% from "macros.html" import bulle, jauge with context %}
 <form class="sequence" x-data="sequence" hx-post="/demande" hx-target="#scene">
   {% include "partials/_installer.html" %}
   {% if note %}{{ bulle(note, suivant=True) }}{% endif %}
   {# efface : la conversation d'avant (connexion, installation, objectifs) disparaît ici #}
-  {% call bulle("Hello " ~ athlete.prenom ~ ", combien de temps devant toi ?" if athlete and athlete.prenom
-              else "Combien de temps devant toi ?", efface=True) %}
+  {% call bulle(_("Hello {prenom}, combien de temps devant toi ?", prenom=athlete.prenom) if athlete and athlete.prenom
+              else _("Combien de temps devant toi ?"), efface=True) %}
   <div class="duree" x-data="duree" data-minutes="{{ minutes }}">
-    <button type="button" class="btn btn-rond" x-on:click="moins" aria-label="Retirer 10 minutes">−</button>
+    <button type="button" class="btn btn-rond" x-on:click="moins" aria-label="{{ _('Retirer 10 minutes') }}">−</button>
     <div class="duree-valeur">
-      <input class="duree-h" inputmode="numeric" maxlength="1" aria-label="Heures"
+      <input class="duree-h" inputmode="numeric" maxlength="1" aria-label="{{ _('Heures') }}"
              x-bind:value="h" x-on:change="majH" x-on:focus="selectionner" x-on:keydown.enter.prevent="valider">
       <span aria-hidden="true">h</span>
-      <input class="duree-m" inputmode="numeric" maxlength="2" aria-label="Minutes"
+      <input class="duree-m" inputmode="numeric" maxlength="2" aria-label="{{ _('Minutes') }}"
              x-bind:value="m" x-on:change="majM" x-on:focus="selectionner" x-on:keydown.enter.prevent="valider">
     </div>
-    <button type="button" class="btn btn-rond" x-on:click="plus" aria-label="Ajouter 10 minutes">+</button>
+    <button type="button" class="btn btn-rond" x-on:click="plus" aria-label="{{ _('Ajouter 10 minutes') }}">+</button>
     <input type="hidden" name="minutes" x-bind:value="minutes" value="{{ minutes }}">
   </div>
-  <button type="button" class="btn" x-on:click="suivante">Continuer</button>
+  <button type="button" class="btn" x-on:click="suivante">{{ _("Continuer") }}</button>
   {% endcall %}
-  {% call bulle("Et côté énergie ?") %}
-  <fieldset class="jauge" x-data="jauge">
-    <legend class="visually-hidden">Énergie, de 1 à 5</legend>
-    <div class="jauge-piste" x-on:pointerdown="saisir" x-on:pointermove="glisser" x-on:pointerup="lacher"
-         x-on:pointercancel="lacher">
-      <span class="jauge-rempli" aria-hidden="true"></span>
-      {% for n in [1, 2, 3, 4, 5] %}
-      <label class="jauge-cran">
-        <input class="visually-hidden" type="radio" name="energie" value="{{ n }}"{% if n == 3 %} checked{% endif %}>
-        <span class="visually-hidden">{{ energies[n] }}</span>
-      </label>
-      {% endfor %}
-      <span class="jauge-curseur" aria-hidden="true"></span>
-    </div>
-    <p class="jauge-libelle" aria-hidden="true">
-      {% for n in [1, 2, 3, 4, 5] %}<span class="jauge-l{{ n }}">{{ energies[n] }}</span>{% endfor %}
-    </p>
-  </fieldset>
-  <button class="btn" type="submit">Voir mes séances</button>
-  <button type="button" class="btn btn-secondaire" x-on:click="precedente">Changer le temps</button>
+  {% call bulle(_("Et côté énergie ?")) %}
+  {{ jauge("energie", energies.items(), _("Énergie, de 1 à 5"), 3) }}
+  <button class="btn" type="submit">{{ _("Voir mes séances") }}</button>
+  <button type="button" class="btn btn-secondaire" x-on:click="precedente">{{ _("Changer le temps") }}</button>
   {% endcall %}
 </form>

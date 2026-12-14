@@ -10,7 +10,7 @@ from datetime import datetime
 from fastapi import APIRouter, Depends, Form, HTTPException, Request
 from fastapi.responses import PlainTextResponse
 
-from app import auth, coach, config, contexte, db, quota, strava, sync
+from app import auth, coach, config, contexte, db, i18n, quota, strava, sync
 from app.web import is_htmx, render
 
 router = APIRouter()
@@ -92,18 +92,27 @@ def objectifs(request: Request, texte: str = Form(""), conn=Depends(db.get_db)):
     athlete = _exiger(request, conn)
     texte = texte.strip()
     if not texte or len(texte) > OBJECTIFS_MAX:
-        erreur = "Écris au moins une phrase." if not texte else f"{OBJECTIFS_MAX} caractères au plus."
+        erreur = (
+            i18n.t(request, "Écris au moins une phrase.")
+            if not texte
+            else i18n.t(request, "{n} caractères au plus.", n=OBJECTIFS_MAX)
+        )
         premiere = not athlete["objectifs"]
         return scene(request, "objectifs", conn, texte=texte, erreur=erreur, premiere=premiere)
     conn.execute("UPDATE athlete SET objectifs = ? WHERE id = ?", (texte, athlete["id"]))
-    return scene(request, "question", conn, minutes=_minutes_habituelles(conn, athlete), note="Noté.")
+    return scene(request, "question", conn, minutes=_minutes_habituelles(conn, athlete), note=i18n.t(request, "Noté."))
 
 
 @router.post("/demande")
 def demande(request: Request, minutes: str = Form(""), energie: str = Form(""), conn=Depends(db.get_db)):
     athlete = _exiger(request, conn)
     if not minutes.isdigit() or not MINUTES_MIN <= int(minutes) <= MINUTES_MAX or energie not in ENERGIES:
-        msg = f"Il me faut un temps entre {MINUTES_MIN} min et {MINUTES_MAX // 60} h, et ton énergie de 1 à 5."
+        msg = i18n.t(
+            request,
+            "Il me faut un temps entre {mini} min et {maxi} h, et ton énergie de 1 à 5.",
+            mini=MINUTES_MIN,
+            maxi=MINUTES_MAX // 60,
+        )
         return scene(request, "question", conn, minutes=60, note=msg)
     minutes_i, energie_i = int(minutes), int(energie)
     maintenant = datetime.now(config.TZ)
@@ -115,7 +124,7 @@ def demande(request: Request, minutes: str = Form(""), energie: str = Form(""), 
         sync.scanner_records(conn, athlete, budget=10)
     except strava.StravaErreur as e:
         if not contexte.dernieres_seances(conn, athlete["id"]):
-            return scene(request, "erreur", conn, message=str(e), action="demande", **reessayer)
+            return scene(request, "erreur", conn, message=i18n.t(request, str(e)), action="demande", **reessayer)
         log.warning("Strava indisponible, contexte en base utilisé : %s", e)
     texte = contexte.construire(conn, athlete, minutes_i, energie_i, maintenant)
     cur = conn.execute(
@@ -124,10 +133,11 @@ def demande(request: Request, minutes: str = Form(""), energie: str = Form(""), 
     )
     demande_id = cur.lastrowid
     try:
-        reponse, duree_ms = coach.proposer(texte, minutes_i)
+        consigne = coach.consignes(athlete["attitude"], i18n.langue(request))
+        reponse, duree_ms = coach.proposer(texte, minutes_i, consigne)
     except coach.CoachErreur:
         conn.execute("UPDATE demande SET statut = 'erreur' WHERE id = ?", (demande_id,))
-        message = "Je n'arrive pas à préparer tes séances. Réessaie dans une minute."
+        message = i18n.t(request, "Je n'arrive pas à préparer tes séances. Réessaie dans une minute.")
         return scene(request, "erreur", conn, message=message, action="demande", **reessayer)
     with db.transaction(conn):
         conn.execute(
@@ -189,6 +199,34 @@ def seance(request: Request, seance_id: int, conn=Depends(db.get_db)):
 def partie(request: Request, seance_id: int, conn=Depends(db.get_db)):
     """Le mot de départ. Rien n'est enregistré : ce que le coureur fait vraiment, seul Strava le sait."""
     return scene(request, "partie", conn, seance=_seance_de(request, conn, seance_id))
+
+
+NOTES_ATTITUDE = {
+    "severe": "C'est noté, je serai plus dur.",
+    "neutre": "C'est noté, je reste comme je suis.",
+    "encourageant": "C'est noté, je serai plus encourageant.",
+}
+
+
+@router.get("/partials/reglages")
+def reglages_page(request: Request, conn=Depends(db.get_db)):
+    _exiger(request, conn)
+    attitudes = [("severe", "Sévère"), ("neutre", "Neutre"), ("encourageant", "Encourageant")]
+    return scene(request, "reglages", conn, langues=i18n.LANGUES, attitudes=attitudes)
+
+
+@router.post("/reglages")
+def reglages(request: Request, langue: str = Form(""), attitude: str = Form(""), conn=Depends(db.get_db)):
+    """Une nouvelle langue recharge la page (menu compris) ; sinon Coach confirme le ton et repose la question."""
+    athlete = _exiger(request, conn)
+    if langue not in i18n.LANGUES or attitude not in coach.ATTITUDES:
+        raise HTTPException(400, "Ce réglage n'existe pas.")
+    ancienne = i18n.langue(request)
+    conn.execute("UPDATE athlete SET langue = ?, attitude = ? WHERE id = ?", (langue, attitude, athlete["id"]))
+    if langue != ancienne:
+        return PlainTextResponse("", headers={"HX-Redirect": "/"})
+    note = i18n.t(request, NOTES_ATTITUDE[attitude])
+    return scene(request, "question", conn, minutes=_minutes_habituelles(conn, athlete), note=note)
 
 
 @router.get("/partials/mentions")

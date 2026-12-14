@@ -11,7 +11,7 @@ import secrets
 from fastapi import APIRouter, Depends, Request, Response
 from fastapi.responses import RedirectResponse
 
-from app import auth, config, db, strava
+from app import auth, config, db, i18n, strava
 from app.routes.coach import STATE, scene
 
 router = APIRouter()
@@ -41,7 +41,7 @@ def retour(
     try:
         jeton = strava.echanger_code(code)
     except strava.StravaErreur as e:
-        return scene(request, "erreur", conn, message=str(e), action="strava")
+        return scene(request, "erreur", conn, message=i18n.t(request, str(e)), action="strava")
     a = jeton["athlete"]
     conn.execute(
         """INSERT INTO athlete(strava_id, prenom, access_token, refresh_token, expires_at, scope)
